@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Configuration
-plugin="ipaudiopro "
+plugin="ipaudio"
 version="1.1"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
@@ -14,6 +14,26 @@ arch=$(uname -m)
 python=$(python -c "import platform; print(platform.python_version())")
 
 case $python in 
+3.9.7|3.9.9)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py3.9-$version.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py3.9-$version.tar.gz"
+fi
+;;
+
+3.11.0|3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py3.11-$version.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py3.11-$version.tar.gz"
+fi
+;;
+
 3.12.1|3.12.2|3.12.3)
 if [ "$arch" == "mips" ]; then
 echo "> your device is not supported"
