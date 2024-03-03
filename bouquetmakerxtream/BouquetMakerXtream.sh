@@ -9,7 +9,7 @@ opkg remove enigma2-plugin-extensions-bouquet-makerxtream
 
 echo ''
 echo '************************************************************'
-echo '**                         STARTED                        **'
+echo '**                     Removed Finished                         **'
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4398045/   **"
