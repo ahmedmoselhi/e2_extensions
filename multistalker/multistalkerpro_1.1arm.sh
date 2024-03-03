@@ -9,7 +9,7 @@ opkg remove enigma2-plugin-extensions-multistalkerpro
 
 echo ''
 echo '************************************************************'
-echo '**                     Removed Finished                         **'
+echo '**                      Removed Finished           **'                     
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "************************************************************"
