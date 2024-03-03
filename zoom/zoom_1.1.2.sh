@@ -1,51 +1,58 @@
 #!/bin/sh
-status='/var/lib/opkg/status'
-package='enigma2-plugin-extensions-zoom_1.1.2'
 
-if grep -q $package $status; then
+if [ -d /usr/lib/enigma2/python/Plugins/Extensions/Zoom ]; then
 echo "> removing package please wait..."
+sleep 3s 
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/Zoom >/dev/null 2>&1
+opkg remove enigma2-plugin-extensions-zoom 
+opkg remove enigma2-plugin-extensions-zoom 
+
+echo ''
+echo '************************************************************'
+echo '**                         STARTED                        **'
+echo '************************************************************'
+echo "**                 Uploaded by: Haitham                   **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4082199/   **"
+echo "************************************************************"
+echo ''
 sleep 3s
-opkg remove $package 
 
 else
+
+#config
+plugin=zoom 
+version=1.1.2
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/zoom/zoom1.1.2.tar.gz
+package=/var/volatile/tmp/$plugin-$version.tar.gz
+
+echo "> Downloading $plugin-$version package  please wait ..."
+sleep 3s
 
 #remove unnecessary files and folders
 if [  -d "/CONTROL" ]; then
-rm -r  /CONTROL
+rm -r  /CONTROL >/dev/null 2>&1
 fi
-rm -rf /control
-rm -rf /postinst
-rm -rf /preinst
-rm -rf /prerm
-rm -rf /postrm
-rm -rf /tmp/*.ipk
-rm -rf /tmp/*.tar.gz
+rm -rf /control >/dev/null 2>&1
+rm -rf /postinst >/dev/null 2>&1
+rm -rf /preinst >/dev/null 2>&1
+rm -rf /prerm >/dev/null 2>&1
+rm -rf /postrm >/dev/null 2>&1
+rm -rf /tmp/*.ipk >/dev/null 2>&1
+rm -rf /tmp/*.tar.gz >/dev/null 2>&1
 
-#config
-pack=zoom 
-version=1.1.2
-url="https://gitlab.com/hmeng80/extensions/-/raw/main/zoom/zoom_1.1.2_all.ipk"
-ipk="$pack-$version.ipk"
-install="opkg install --force-reinstall"
+wget -O $package --no-check-certificate $url
+tar -xzf $package -C /
+extract=$?
+rm -rf $package >/dev/null 2>&1
 
-# Download and install plugin
-echo "> Downloading "$pack"-"$version" please wait..."
-sleep 3s
-
-cd /tmp
-set -e
-wget --show-progress "$url/$ipk"
-$install $ipk
-set +e
-cd ..
-wait
-rm -f /tmp/$ipk
-
-if [ $? -eq 0 ]; then
-echo "> "$pack"-"$version" installed successfully"
+echo ''
+if [ $extract -eq 0 ]; then 
+echo "> $plugin-$version package installed successfully"
+echo "> Uploaded By Haitham "
 sleep 3s
 else
-echo " installation failed"
+echo "> $plugin-$version package installation failed"
+sleep 3s
 fi
 
 fi
