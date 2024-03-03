@@ -3,7 +3,7 @@
 # Configuration
 pack="bouquetmakerxtream"
 version="1.12"
-url="https://gitlab.com/hmeng80/extensions/-/tree/main/bouquetmakerxtream"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/bouquetmakerxtream"
 package="enigma2-plugin-extensions-bouquetmakerxtream"
 temp_dir="/tmp"
 
