@@ -1,7 +1,7 @@
 #!/bin/sh
 echo ''
 echo '************************************************************'
-echo "**             STARTED  &   Removed Finished              **"
+echo "**                             STARTED                                      **"
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
@@ -43,7 +43,14 @@ echo ""
 else
 opkg install $package > /dev/null 2>&1
 fi
-
+echo ''
+echo '************************************************************'
+echo "**                      Removed Finished                             **"
+echo '************************************************************'
+echo "**                 Uploaded by: Haitham                   **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
+echo "************************************************************"
+echo ''
 #config
 plugin=rakutentv
 version=20230722
