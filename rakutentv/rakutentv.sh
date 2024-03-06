@@ -1,7 +1,7 @@
 #!/bin/sh
 echo ''
 echo '************************************************************'
-echo "**                       STARTED                                 **"
+echo "**                       STARTED                       **"
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
@@ -45,7 +45,7 @@ opkg install $package > /dev/null 2>&1
 fi
 echo ''
 echo '************************************************************'
-echo "**                  Removed Finished                       **"
+echo "**                    Removed Finished                    **"
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
