@@ -6,6 +6,7 @@ echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4220254/   **"
 echo "************************************************************"
 echo ''
+sleep 3s
 #!/bin/sh
 #
 
