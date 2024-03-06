@@ -1,4 +1,12 @@
 #!/bin/sh
+echo ''
+echo '************************************************************'
+echo '**         STARTED  &   Removed Finished          **'
+echo '************************************************************'
+echo "**                 Uploaded by: Haitham                   **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4336998/   **"
+echo "************************************************************"
+echo ''
 
 # Configuration
 plugin="ipaudio"
@@ -74,10 +82,7 @@ if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
 $uninstall_command $package
 fi
-echo "*******************************************"
-echo "*             Removed Finished            *"
-echo "*            Uploaded By Haitham          *"
-echo "*******************************************"
+
 sleep 3
 exit 1
 else
