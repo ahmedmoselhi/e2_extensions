@@ -1,7 +1,7 @@
 #!/bin/sh
 echo ''
 echo '************************************************************'
-echo '**             STARTED  &   Removed Finished              **'
+echo ''**             STARTED  &   Removed Finished              **''
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "**  https://www.tunisia-sat.com/forums/threads/4336998/   **"
