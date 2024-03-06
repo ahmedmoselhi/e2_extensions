@@ -1,4 +1,13 @@
 #!/bin/sh
+echo ''
+echo '************************************************************'
+echo "**             STARTED  &   Removed Finished              **"
+echo '************************************************************'
+echo "**                 Uploaded by: Haitham                   **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
+echo "************************************************************"
+echo ''
+sleep 3s
 
 if [ -d /usr/lib/enigma2/python/Plugins/Extensions/RakutenTV ]; then
 echo "> removing package please wait..."
@@ -11,16 +20,6 @@ package='enigma2-plugin-extensions-rakutentv'
 if grep -q $package $status; then
 opkg remove $package > /dev/null 2>&1
 fi
-
-echo ''
-echo '************************************************************'
-echo "**             STARTED  &   Removed Finished              **"
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4391554/   **"
-echo "************************************************************"
-echo ''
-sleep 3s
 
 else
 
