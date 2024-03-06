@@ -1,15 +1,7 @@
 #!/bin/sh
-echo ''
-echo '************************************************************'
-echo '**                         STARTED                        **'
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4351396/   **"
-echo "************************************************************"
-echo ''
 
 # Configuration
-plugin="ipaudiopro"
+plugin="ipaudio"
 version="1.1"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
