@@ -21,7 +21,7 @@ else
 
 #config
 plugin=multistalkerpro 
-version=1.1
+version=1.1+git35+5488a960+5488a96f54-r0
 url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/multistalkerpro_1.1arm.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
 
