@@ -1,12 +1,4 @@
 #!/bin/sh
-
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro ]; then
-echo "> removing package please wait..."
-sleep 3s 
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro >/dev/null 2>&1
-opkg remove enigma2-plugin-extensions-multistalkerpro 
-opkg remove enigma2-plugin-extensions-multistalkerpro 
-
 echo ''
 echo '************************************************************'
 echo "**             STARTED  &   Removed Finished              **"
@@ -16,6 +8,14 @@ echo "**  https://www.tunisia-sat.com/forums/threads/4220254/   **"
 echo "************************************************************"
 echo ''
 sleep 3s
+
+if [ -d /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro ]; then
+echo "> removing package please wait..."
+sleep 3s 
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro >/dev/null 2>&1
+opkg remove enigma2-plugin-extensions-multistalkerpro 
+opkg remove enigma2-plugin-extensions-multistalkerpro 
+
 
 else
 
