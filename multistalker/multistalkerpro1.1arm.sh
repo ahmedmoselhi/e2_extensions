@@ -13,13 +13,13 @@ if [ -d /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro ]; then
 echo "> removing package please wait..."
 sleep 3s 
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro >/dev/null 2>&1
-opkg remove enigma2-plugin-extensions-multistalkerpro
-opkg remove enigma2-plugin-extensions-multistalkerpro 
+opkg remove enigma2-plugin-extensions-multi-stalkerpro
+opkg remove enigma2-plugin-extensions-multi-stalkerpro
 
 else
 
 #config
-plugin=multistalkerpro
+plugin=multi-stalkerpro
 version=1.1+git35+5488a960+5488a96f54-r0
 url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/multistalkerpro_1.1arm.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
