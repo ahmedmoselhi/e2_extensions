@@ -5,7 +5,7 @@ wget -O /tmp/multi-stalkerpro.tar.gz "https://gitlab.com/hmeng80/extensions/-/ra
 
 tar -xzf /tmp/*.tar.gz -C /
 
-rm -r /tmp/multi-stalkerpro.gz
+rm -r /tmp/multi-stalkerpro.tar.gz
 
 killall -9 enigma2
 
