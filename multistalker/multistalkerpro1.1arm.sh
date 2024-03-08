@@ -9,10 +9,10 @@ echo "************************************************************"
 echo ''
 sleep 3s
 
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro ]; then
+if [ -d /usr/lib/enigma2/python/Plugins/Extensions/Multi-StalkerPro ]; then
 echo "> removing package please wait..."
 sleep 3s 
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro >/dev/null 2>&1
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/Multi-StalkerPro >/dev/null 2>&1
 opkg remove enigma2-plugin-extensions-multi-stalkerpro
 opkg remove enigma2-plugin-extensions-multi-stalkerpro
 
