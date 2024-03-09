@@ -1,3 +1,5 @@
+#!/bin/sh
+#
 echo ''
 echo '************************************************************'
 echo "**                         STARTED                        **"
@@ -7,8 +9,6 @@ echo "**  https://www.tunisia-sat.com/forums/threads/4220254/   **"
 echo "************************************************************"
 echo ''
 sleep 3s
-#!/bin/sh
-#
 
 wget -O /home/stalker.conf "https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/stalker.conf"
 wget -O /etc/enigma2/MultiStalkerPro.json "https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/MultiStalkerPro.json"
