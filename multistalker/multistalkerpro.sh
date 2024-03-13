@@ -125,6 +125,10 @@ package='/var/volatile/tmp/multistalker-pro-1.0-mips-2.7.tar.gz'
 #url='https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/multistalker-pro-1.0-arm-3.11.tar.gz'
 #package='/var/volatile/tmp/multistalker-1.5-mips-3.11.tar.gz'
 #;;
+3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
+url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/multistalkerpro_1.1-r0_mips32el.tar.gz'
+package='/var/volatile/tmp/multistalkerpro_1.1-r0_mips32el.tar.gz'
+;;
 esac
 
 elif [ "$arch" == "armv7l" ]; then
@@ -142,6 +146,14 @@ url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/multistalkerp
 package='/var/volatile/tmp/multistalkerpro_1.1arm.tar.gz'
 ;;
 esac
+
+elif [ "$arch" == "aarch64" ]; then
+case $python in 
+3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
+url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker/multistalkerpro_1.1-r0_aarch64.tar.gz'
+package='/var/volatile/tmp/multistalkerpro_1.1-r0_aarch64.tar.gz'
+;;
+esac
 rm -rf $proc > /dev/null 2>&1
 fi
 
@@ -149,7 +161,7 @@ fi
 
 #config
 plugin=multistalkerpro
-version=1.1+git35+5488a960+5488a96f54-r0
+version=1.1+git39+f657c530+f657c5323d-r0
 
 #download & install
 echo "> Downloading $plugin-$version package  please wait ..."
