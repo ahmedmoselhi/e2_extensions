@@ -8,6 +8,12 @@ echo "************************************************************"
 echo ''
 sleep 3s
 
+#config
+plugin=plutotv
+version=20240220
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/plutotv/plutotv.tar.gz
+package=/var/volatile/tmp/$plugin-$version.tar.gz
+
 if [ -d /usr/lib/enigma2/python/Plugins/Extensions/PlutoTV ]; then
 echo "> removing package please wait..."
 sleep 3s 
@@ -40,12 +46,6 @@ rm -rf /prerm >/dev/null 2>&1
 rm -rf /postrm >/dev/null 2>&1
 rm -rf /tmp/*.ipk >/dev/null 2>&1
 rm -rf /tmp/*.tar.gz >/dev/null 2>&1
-
-#config
-plugin=plutotv
-version=20240220
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/plutotv/plutotv.tar.gz
-package=/var/volatile/tmp/$plugin-$version.tar.gz
 
 #download & install
 echo "> Downloading $plugin-$version package  please wait ..."
