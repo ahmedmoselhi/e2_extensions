@@ -46,8 +46,8 @@ fi
 
 #config
 plugin=rakutentv
-version=20230722
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/rakutentv/rakutentv-20230722.tar.gz
+version=20240319
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/rakutentv/rakutentv.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
 
 #download & install
