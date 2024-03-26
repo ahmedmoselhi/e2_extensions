@@ -46,8 +46,8 @@ pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
 
 #config
 plugin=theweather
-version=2.4_r1
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/theweather/theweather-py2-py3_2.4_r1.tar.gz
+version=2.4_r3
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/theweather/theweather-py2-py3_2.4_r3.tar.gz
 package=/var/volatile/tmp/$plugin-py3-$version.tar.gz
 
 #download & install
@@ -63,7 +63,6 @@ rm -rf $package >/dev/null 2>&1
 echo ''
 if [ $extract -eq 0 ]; then
 echo "> $plugin-$version package installed successfully"
-echo "> Uploaded By Haitham "
 sleep 3s
 
 else
