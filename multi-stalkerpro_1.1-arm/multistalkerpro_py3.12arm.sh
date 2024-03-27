@@ -14,23 +14,23 @@ tar -xzf /tmp/*.tar.gz -C /
 
 rm -r /tmp/multi-stalkerpro_1.1+git44+33d80840+33d80844fb-r0.tar.gz
 
-wget -O /tmp/levenshtein_0.12.0-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/levenshtein_0.12.0-r0.tar.gz"
+wget -O /tmp/python3-rarfile_4.1-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/python3-rarfile_4.1-r0.tar.gz"
 
 tar -xzf /tmp/*.tar.gz -C /
 
-rm -r /tmp/levenshtein_0.12.0-r0.tar.gz
+rm -r /tmp/python3-rarfile_4.1-r0.tar.gz
 
-wget -O /tmp/rarfile_4.1-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/rarfile_4.1-r0.tar.gz"
-
-tar -xzf /tmp/*.tar.gz -C /
-
-rm -r /tmp/rarfile_4.1-r0.tar.gz
-
-wget -O /tmp/fuzzywuzzy_0.18.0-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/fuzzywuzzy_0.18.0-r0.tar.gz"
+wget -O /tmp/python3-levenshtein_0.12.0-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/python3-levenshtein_0.12.0-r0.tar.gz"
 
 tar -xzf /tmp/*.tar.gz -C /
 
-rm -r /tmp/bootlogo.tar.gz
+rm -r /tmp/python3-levenshtein_0.12.0-r0.tar.gz
+
+wget -O /tmp/python3-fuzzywuzzy_0.18.0-r0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/python3-fuzzywuzzy_0.18.0-r0.tar.gz"
+
+tar -xzf /tmp/*.tar.gz -C /
+
+rm -r /tmp/python3-fuzzywuzzy_0.18.0-r0.tar.gz
 
 sleep 2;
 echo "############ INSTALLATION COMPLETED ########"
