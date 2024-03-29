@@ -42,8 +42,8 @@ rm -rf /tmp/*.tar.gz >/dev/null 2>&1
 
 #config
 plugin=wireguard-vpn
-version=8.5
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/wireguard-vpn/wireguard-vpn_8.5.tar.gz
+version=8.6
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/wireguard-vpn/wireguard-vpn_8.6.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
 
 #download & install
