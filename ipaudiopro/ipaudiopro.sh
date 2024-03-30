@@ -9,7 +9,7 @@ echo "************************************************************"
 echo ''
 
 # Configuration
-plugin="ipaudio"
+plugin="ipaudiopro"
 version="1.1"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
@@ -22,6 +22,16 @@ arch=$(uname -m)
 python=$(python -c "import platform; print(platform.python_version())")
 
 case $python in 
+2.7.18)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py2.7.18-$version.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py2.7.18-$version.tar.gz"
+fi
+;;
+
 3.9.7|3.9.9)
 if [ "$arch" == "mips" ]; then
 url1="$urlmips"
