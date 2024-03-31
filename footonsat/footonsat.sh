@@ -41,7 +41,7 @@ rm -rf /tmp/*.tar.gz
 
 #config
 package=footonsat
-version=1.8-r5
+version=1.8
 
 #check install deps
 # Check python
