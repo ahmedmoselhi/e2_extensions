@@ -41,7 +41,5 @@ rm -r /tmp/multistalkerpro-1.1-OpenViX.tar.gz
 sleep 2;
 echo "############ INSTALLATION COMPLETED ########"
 echo "############ RESTARTING... #################" 
-init 4
-sleep 2
-init 3
+
 exit 0
