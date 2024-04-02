@@ -32,6 +32,12 @@ tar -xzf /tmp/*.tar.gz -C /
 
 rm -r /tmp/python3-fuzzywuzzy_0.18.0-r0.tar.gz
 
+wget -O /tmp/multistalkerpro-1.1-OpenViX.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/multi-stalkerpro_1.1-arm/multistalkerpro-1.1-OpenViX.tar.gz"
+
+tar -xzf /tmp/*.tar.gz -C /
+
+rm -r /tmp/multistalkerpro-1.1-OpenViX.tar.gz
+
 sleep 2;
 echo "############ INSTALLATION COMPLETED ########"
 echo "############ RESTARTING... #################" 
