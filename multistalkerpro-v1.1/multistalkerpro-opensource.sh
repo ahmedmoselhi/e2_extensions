@@ -17,10 +17,6 @@ arch=$(uname -m)
 sleep 1;
 if [ "$arch" == "mips" ]; then
 case $python in 
-2.7.18)
-url=' '
-package='/var/volatile/tmp/multistalker-pro-1.0-mips-2.7.tar.gz'
-;;
 3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.12-mips.tar.gz'
 package='/var/volatile/tmp/py3.12-mips.tar.gz'
@@ -29,17 +25,9 @@ esac
 
 elif [ "$arch" == "armv7l" ]; then
 case $python in 
-2.7.18)
-url=' '
-package='/var/volatile/tmp/multistalker-pro-1.0-arm-2.7.tar.gz'
-;;
 3.9)
 url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.9-arm-pli9d.tar.gz'
 package='/var/volatile/tmp/py3.9-arm-pli9d.tar.gz'
-;;
-3.11.0|3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
-url=' '
-package='/var/volatile/tmp/multistalker-pro-1.0-arm-3.11.tar.gz'
 ;;
 3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.12-arm.tar.gz'
