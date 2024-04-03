@@ -175,4 +175,7 @@ else
 echo "> $plugin-$version package installation failed"
 sleep 3
 fi
+
+fi
+exit
     
