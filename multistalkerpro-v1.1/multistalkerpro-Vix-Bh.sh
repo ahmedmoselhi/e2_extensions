@@ -177,11 +177,10 @@ python=$(python -c "import platform; print(platform.python_version())")
 sleep 1;
 if [ "$arch" == "mips" ]; then
 case $python in 
-2.7.18)
-url='https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/multistalker-pro-1.0-mips-2.7.tar.gz'
-package='/var/volatile/tmp/multistalker-pro-1.0-mips-2.7.tar.gz'
+3.9.9)
+url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.9-mipsel-pli9d.tar.gz'
+package='/var/volatile/tmp/py3.9-mipsel-pli9d.tar.gz'
 ;;
-
 3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.12-mips.tar.gz'
 package='/var/volatile/tmp/py3.12-mips.tar.gz'
@@ -203,8 +202,8 @@ url='https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/multistal
 package='/var/volatile/tmp/multistalker-pro-1.0-arm-3.11.tar.gz'
 ;;
 3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
-url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/py3.12-arm-vix-ph.tar.gz'
-package='/var/volatile/tmp/py3.12-arm-vix-ph.tar.gz'
+url='https://gitlab.com/hmeng80/extensions/-/raw/main/multistalkerpro-v1.1/multistalkerpro-Vix-Bh.sh'
+package='/var/volatile/tmp/multistalkerpro-Vix-Bh.sh'
 ;;
 esac
 
