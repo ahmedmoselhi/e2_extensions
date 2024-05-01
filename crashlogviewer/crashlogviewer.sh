@@ -42,8 +42,8 @@ rm -rf /tmp/*.tar.gz >/dev/null 2>&1
 
 #config
 plugin=crashlogviewer
-version=1.1
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/crashlogviewer/crashlogviewer-1.1.tar.gz
+version=1.2
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/crashlogviewer/crashlogviewer.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
 
 #download & install
