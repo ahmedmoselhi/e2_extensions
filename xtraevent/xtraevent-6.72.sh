@@ -4,7 +4,7 @@ echo '************************************************************'
 echo "**                         STARTED                        **"
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4247338/  **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4247338/   **"
 echo "************************************************************"
 echo ''
 sleep 3s
