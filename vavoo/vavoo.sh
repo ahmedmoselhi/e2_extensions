@@ -14,7 +14,7 @@ else
     install_command="opkg install --force-reinstall"
     uninstall_command="opkg remove --force-depends"
 fi
-url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo/$ipk"
 temp_dir="/tmp"
 
 # Determine package manager
