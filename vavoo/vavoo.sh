@@ -1,68 +1,59 @@
-#!/bin/bash
+#!/bin/sh
 
-# Configuration
-pack="vavoo"
-version="1.1"
-url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo"
-package="enigma2-plugin-extensions-vavoo"
-temp_dir="/tmp"
+if [ -d /usr/lib/enigma2/python/Plugins/Extensions/Vavoo ]; then
+echo "> removing package please wait..."
+sleep 3s 
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/Vavoo >/dev/null 2>&1
+opkg remove enigma2-plugin-extensions-vavoo 
+opkg remove enigma2-plugin-extensions-vavoo 
 
-# Determine package manager
-if command -v dpkg &> /dev/null; then
-    package_manager="apt"
-    status_file="/var/lib/dpkg/status"
+echo ''
+echo '************************************************************'
+echo '**                      Removed Finished           **'                     
+echo '************************************************************'
+echo "**                 Uploaded by: Haitham                   **"
+echo "**  https://www.tunisia-sat.com/forums/threads/4422583/   **"
+echo "************************************************************"
+echo ''
+sleep 3s
+
 else
-    package_manager="opkg"
-    status_file="/var/lib/opkg/status"
+
+#config
+plugin=vavoo 
+version=1.1
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo/vavoo.tar.gz
+package=/var/volatile/tmp/$plugin-$version.tar.gz
+
+echo "> Downloading $plugin-$version package  please wait ..."
+sleep 3s
+
+#remove unnecessary files and folders
+if [  -d "/CONTROL" ]; then
+rm -r  /CONTROL >/dev/null 2>&1
+fi
+rm -rf /control >/dev/null 2>&1
+rm -rf /postinst >/dev/null 2>&1
+rm -rf /preinst >/dev/null 2>&1
+rm -rf /prerm >/dev/null 2>&1
+rm -rf /postrm >/dev/null 2>&1
+rm -rf /tmp/*.ipk >/dev/null 2>&1
+rm -rf /tmp/*.tar.gz >/dev/null 2>&1
+
+wget -O $package --no-check-certificate $url
+tar -xzf $package -C /
+extract=$?
+rm -rf $package >/dev/null 2>&1
+
+echo ''
+if [ $extract -eq 0 ]; then 
+echo "> $plugin-$version package installed successfully"
+echo "> Uploaded By Haitham "
+sleep 3s
+else
+echo "> $plugin-$version package installation failed"
+sleep 3s
 fi
 
-# Functions
-print_message() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1"
-}
-
-cleanup() {
-    print_message "Performing cleanup..."
-    [ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
-    rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
-    print_message "Cleanup completed."
-}
-
-check_and_install_package() {
-    if grep -q "$package" "$status_file"; then
-        print_message "Removing existing $package package, please wait..."
-        $uninstall_command $package
-    fi
-
-    print_message "Downloading $pack-$version, please wait..."
-    wget -q --show-progress "$url/$ipk" -P "$temp_dir"
-    if [ $? -ne 0 ]; then
-        print_message "Failed to download $pack-$version from $url"
-        exit 1
-    fi
-
-    print_message "Installing $pack-$version, please wait..."
-    $install_command "$temp_dir/$ipk"
-    if [ $? -eq 0 ]; then
-        print_message "$pack-$version installed successfully."
-    else
-        print_message "Installation failed."
-        exit 1
-    fi
-}
-
-# Main
-trap cleanup EXIT
-
-if [ "$package_manager" == "apt" ]; then
-    ipk="$pack-$version.deb"
-    install_command="dpkg -i --force-overwrite"
-    uninstall_command="apt-get purge --auto-remove -y"
-else
-    ipk="$pack-$version.ipk"
-    install_command="opkg install --force-reinstall"
-    uninstall_command="opkg remove --force-depends"
 fi
-
-check_and_install_package
-
+exit 0
