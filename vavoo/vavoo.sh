@@ -3,18 +3,8 @@
 # Configuration
 pack="vavoo"
 version="1.1"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo"
 package="enigma2-plugin-extensions-vavoo"
-#determine package manager
-if [ "$package_manager" == "apt" ]; then
-    ipk="$pack-$version.deb"
-    install_command="dpkg -i --force-overwrite"
-    uninstall_command="apt-get purge --auto-remove -y"
-else
-    ipk="$pack-$version.ipk"
-    install_command="opkg install --force-reinstall"
-    uninstall_command="opkg remove --force-depends"
-fi
-url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo/$ipk"
 temp_dir="/tmp"
 
 # Determine package manager
@@ -45,7 +35,7 @@ check_and_install_package() {
     fi
 
     print_message "Downloading $pack-$version, please wait..."
-    wget -q --show-progress $url -P "$temp_dir"
+    wget -q --show-progress "$url/$ipk" -P "$temp_dir"
     if [ $? -ne 0 ]; then
         print_message "Failed to download $pack-$version from $url"
         exit 1
@@ -63,5 +53,16 @@ check_and_install_package() {
 
 # Main
 trap cleanup EXIT
+
+if [ "$package_manager" == "apt" ]; then
+    ipk="$pack-$version.deb"
+    install_command="dpkg -i --force-overwrite"
+    uninstall_command="apt-get purge --auto-remove -y"
+else
+    ipk="$pack-$version.ipk"
+    install_command="opkg install --force-reinstall"
+    uninstall_command="opkg remove --force-depends"
+fi
+
 check_and_install_package
 
