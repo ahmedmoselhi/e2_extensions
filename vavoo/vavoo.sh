@@ -2,11 +2,11 @@
 
 # Configuration
 plugin="vavoo"
-version="1.1"
+version="1.x"
 targz_file="$plugin-$version.tar.gz"
 package="enigma2-plugin-extensions-vavoo"
 temp_dir="/tmp"
-url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo/vavoo.tar.gz"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/vavoo/vavoo-1.x.tar.gz"
 
 # Determine package manager
 if command -v dpkg &> /dev/null; then
