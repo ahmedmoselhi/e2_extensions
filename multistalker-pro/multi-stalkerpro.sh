@@ -1,26 +1,16 @@
 #!/bin/sh
-echo ''
-echo '************************************************************'
-echo "**                         STARTED                        **"
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4220254/   **"
-echo "************************************************************"
-echo ''
-sleep 3s
 
 if [ -d /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro ]; then
 echo "> removing package please wait..."
 sleep 3s 
 
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/MultiStalkerPro > /dev/null 2>&1
-rm -rf /etc/enigma2/MultiStalkerPro.json > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Converter/MultiStalkerAudioInfo* > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Converter/MultiStalkerProServicePosition* > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Converter/MultiStalkerProServiceResolution* > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Renderer/MultiStalkerAudioIcon* > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Renderer/MultiStalkerProRunningText* > /dev/null 2>&1
-rm -rf /usr/lib/enigma2/python/Components/Renderer/MultiStalkerProStars* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Renderer/MultiStalkerAudioIcon.* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Renderer/MultiStalkerProStars.* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Renderer/MultiStalkerProRunningText.* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Converter/MultiStalkerAudioInfo.* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Converter/MultiStalkerProServicePosition.* > /dev/null 2>&1
+rm -f /usr/lib/enigma2/python/Components/Converter/MultiStalkerProServiceResolution.* > /dev/null 2>&1
 status='/var/lib/opkg/status'
 package='enigma2-plugin-extensions-multistalkerpro'
 
@@ -30,7 +20,7 @@ fi
 
 echo "*******************************************"
 echo "*             Removed Finished            *"
-echo "*            Uploaded By Haitham          *"
+echo "*            Uploaded By Eliesat          *"
 echo "*******************************************"
 sleep 3s
 
@@ -63,10 +53,10 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-bv.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-bv.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-ape.tar.gz
 sleep 3
 fi;;
 *)
@@ -90,14 +80,14 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-bv.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-ape.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
 sleep 3
 fi;;
 3.9.9)
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.1-mips.tar.gz;;
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.9/multi-stalkerpro-1.1-mips.tar.gz;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
@@ -119,14 +109,14 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
 sleep 3
 fi;;
 3.9.9)
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.1-arm.tar.gz;;
+url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.9/multi-stalkerpro-1.1-arm.tar.gz;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
@@ -142,8 +132,7 @@ sleep 3
 #check python version
 pythonversion=$(python -c "import platform; print(platform.python_version())")
 sleep 3s
-
-deps=( "enigma2-plugin-systemplugins-serviceap" "exteplayer3" "gstplayer" "libc6" "python3-cryptography" "python3-fuzzywuzzy" "python3-levenshtein" "python3-rarfile" "python3-requests" "python3-six" "python3-sqlite3" "uchardet"  )
+deps=( "enigma2-plugin-systemplugins-serviceapp" "exteplayer3" "gstplayer" "libc6" "python3-core" "python3-cryptography" "python3-dateutil" "python3-fuzzywuzzy" "python3-levenshtein" "python3-pillow" "python3-rarfile" "python3-requests" "python3-six" "python3-sqlite3" "uchardet" )
 
 case $pythonversion in 
 3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
@@ -202,15 +191,25 @@ done
 echo "> Downloading $plugin-$version package  please wait ..."
 sleep 3
 wget -O $temp_dir/$targz_file --no-check-certificate $url
+set -e
+if [ -e /etc/enigma2/MultiStalkerPro.json ]; then
+mv -f /etc/enigma2/MultiStalkerPro.json /tmp
+fi
 tar -xzf $temp_dir/$targz_file -C /
 extract=$?
 rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
 echo ''
 if [ $extract -eq 0 ]; then
+set -e
+if [ -e /tmp/MultiStalkerPro.json ]; then
+	rm -f /etc/enigma2/MultiStalkerPro.json
+	mv -f /tmp/MultiStalkerPro.json /etc/enigma2/MultiStalkerPro.json
+	rm -f /tmp/MultiStalkerPro.json
+fi
 echo "> $plugin-$version package installed successfully"
 sleep 3
-echo "> Uploaded By Haitham "
+echo "> Uploaded By ElieSat"
 else
 echo "> $plugin-$version package installation failed"
 sleep 3
