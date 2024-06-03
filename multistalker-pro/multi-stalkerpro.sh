@@ -20,7 +20,7 @@ fi
 
 echo "*******************************************"
 echo "*             Removed Finished            *"
-echo "*            Uploaded By Eliesat          *"
+echo "*            Uploaded By Haitham          *"
 echo "*******************************************"
 sleep 3s
 
@@ -53,10 +53,10 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-bv.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-ape.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-aarch64-ape.tar.gz
 sleep 3
 fi;;
 *)
@@ -80,14 +80,14 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-bv.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-mips-ape.tar.gz
 sleep 3
 fi;;
 3.9.9)
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.9/multi-stalkerpro-1.1-mips.tar.gz;;
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.1-mips.tar.gz;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
@@ -109,14 +109,14 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
 sleep 3
 fi;;
 3.9.9)
-url=https://gitlab.com/eliesat/extensions/-/raw/main/multistalker-pro/py3.9/multi-stalkerpro-1.1-arm.tar.gz;;
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.1-arm.tar.gz;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
@@ -209,7 +209,7 @@ if [ -e /tmp/MultiStalkerPro.json ]; then
 fi
 echo "> $plugin-$version package installed successfully"
 sleep 3
-echo "> Uploaded By ElieSat"
+echo "> Uploaded By Haitham "
 else
 echo "> $plugin-$version package installation failed"
 sleep 3
