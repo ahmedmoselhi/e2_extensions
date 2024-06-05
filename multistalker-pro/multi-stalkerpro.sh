@@ -116,7 +116,7 @@ url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/mul
 sleep 3
 fi;;
 3.9.9)
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.1-arm.tar.gz;;
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.9.9/multi-stalkerpro-1.2-arm.tar.gz;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
