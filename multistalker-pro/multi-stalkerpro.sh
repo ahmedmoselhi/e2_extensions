@@ -28,7 +28,7 @@ else
 
 # Configuration
 plugin="multistalker-pro"
-version="1.1"
+version="1.2"
 targz_file="$plugin-$version.tar.gz"
 temp_dir="/tmp"
 
@@ -109,7 +109,7 @@ else
 echo ""
 fi
 if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.2-arm-bv.tar.gz
 sleep 3
 else
 url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.2-arm-ape.tar.gz
