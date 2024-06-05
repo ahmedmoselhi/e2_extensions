@@ -112,7 +112,7 @@ if [[ "$IMAGE" == "openvix" || "$IMAGE" == "openblackhole" ]]; then
 url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-bv.tar.gz
 sleep 3
 else
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.1-arm-ape.tar.gz
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/multistalker-pro/py3.12/multi-stalkerpro-1.2-arm-ape.tar.gz
 sleep 3
 fi;;
 3.9.9)
