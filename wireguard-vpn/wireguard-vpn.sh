@@ -1,70 +1,141 @@
 #!/bin/sh
-echo ''
-echo '************************************************************'
-echo "**                         STARTED                        **"
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "************************************************************"
-echo ''
-sleep 3s
 
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/Wireguard ]; then
-echo "> removing package please wait..."
-sleep 3s 
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/Wireguard > /dev/null 2>&1
+#Check image python
+#########################################
+#check python
+python=$(python -c"from sys import version_info; print(version_info[0])")
+case $python in 
+3)
+echo ""
+sleep 3
+;;
+*)
+echo "> your image python version: $python is not supported"
+sleep 3
+exit 1
+;;
+esac
 
-status='/var/lib/opkg/status'
-package='enigma2-plugin-extensions-wireguard'
 
-if grep -q $package $status; then
-opkg remove $package > /dev/null 2>&1
+# Configuration
+#########################################
+plugin="wireguard-vpn"
+version="10.x"
+package="enigma2-plugin-extensions-$plugin"
+path="/usr/lib/enigma2/python/Plugins/Extensions/Wireguard"
+targz_file="$plugin-$version.tar.gz"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/wireguard-vpn/$targz_file"
+temp_dir="/tmp"
+
+# Determine package manager
+#########################################
+if command -v dpkg &> /dev/null; then
+package_manager="apt"
+status_file="/var/lib/dpkg/status"
+uninstall_command="apt-get purge --auto-remove -y"
+else
+package_manager="opkg"
+status_file="/var/lib/opkg/status"
+uninstall_command="opkg remove --force-depends"
 fi
 
+#check and_remove package old version
+#########################################
+check_and_remove_package() {
+if [ -d $path ]; then
+echo "> removing package old version please wait..."
+sleep 3 
+rm -rf $path > /dev/null 2>&1
+rm -rf /usr/lib/enigma2/python/Components/Converter/Wire* > /dev/null 2>&1
+
+if grep -q "$package" "$status_file"; then
+echo "> Removing existing $package package, please wait..."
+$uninstall_command $package > /dev/null 2>&1
+fi
 echo "*******************************************"
 echo "*             Removed Finished            *"
 echo "*            Uploaded By Haitham          *"
 echo "*******************************************"
-sleep 3s
-
+sleep 3
+exit 1
 else
+echo " " 
+fi  }
+check_and_remove_package
 
-#remove unnecessary files and folders
-if [  -d "/CONTROL" ]; then
-rm -r  /CONTROL >/dev/null 2>&1
+#check and install dependencies
+#########################################
+echo "> checking dependencies please wait ..."
+sleep 3
+deps=("wireguard-tools" "wireguard-tools-bash-completion" "openresolv" "python3-requests" "iptables")
+left=">>>>"
+right="<<<<"
+LINE1="---------------------------------------------------------"
+LINE2="-------------------------------------------------------------------------------------"
+if [ -f /etc/opkg/opkg.conf ]; then
+  STATUS='/var/lib/opkg/status'
+  OSTYPE='Opensource'
+  OPKG='opkg update'
+  OPKGINSTAL='opkg install'
+elif [ -f /etc/apt/apt.conf ]; then
+  STATUS='/var/lib/dpkg/status'
+  OSTYPE='DreamOS'
+  OPKG='apt-get update'
+  OPKGINSTAL='apt-get install -y'
 fi
-rm -rf /control >/dev/null 2>&1
-rm -rf /postinst >/dev/null 2>&1
-rm -rf /preinst >/dev/null 2>&1
-rm -rf /prerm >/dev/null 2>&1
-rm -rf /postrm >/dev/null 2>&1
-rm -rf /tmp/*.ipk >/dev/null 2>&1
-rm -rf /tmp/*.tar.gz >/dev/null 2>&1
+install() {
+  if ! grep -qs "Package: $1" "$STATUS"; then
+    $OPKG >/dev/null 2>&1
+    rm -rf /run/opkg.lock
+    echo -e "> Need to install ${left} $1 ${right} please wait..."
+    echo "$LINE2"
+    sleep 0.8
+    echo
+    if [ "$OSTYPE" = "Opensource" ]; then
+      $OPKGINSTAL "$1"
+      sleep 1
+      clear
+    elif [ "$OSTYPE" = "DreamOS" ]; then
+      $OPKGINSTAL "$1" -y
+      sleep 1
+      clear
+    fi
+  fi
+}
+for i in "${deps[@]}"; do
+  install "$i"
+done
 
-#config
-plugin=wireguard-vpn
-version=10.x
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/wireguard-vpn/wireguard-vpn-10.x.tar.gz
-package=/var/volatile/tmp/$plugin-$version.tar.gz
 
-#download & install
+#download & install package
+#########################################
+download_and_install_package() {
 echo "> Downloading $plugin-$version package  please wait ..."
-sleep 3s
-
-wget -O $package --no-check-certificate $url
-tar -xzf $package -C /
+sleep 3
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
+tar -xzf $temp_dir/$targz_file -C / > /dev/null 2>&1
 extract=$?
-rm -rf $package >/dev/null 2>&1
+rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
-echo ''
 if [ $extract -eq 0 ]; then
-echo "> $plugin-$version package installed successfully"
-sleep 3s
-
+chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/Wireguard/*.so 
+  echo "> $plugin-$version package installed successfully"
+  sleep 3
+  echo ""
 else
+  echo "> $plugin-$version package download failed"
+  sleep 3
+fi  }
+download_and_install_package
 
-echo "> $plugin-$version package installation failed"
-sleep 3s
-fi
-
-fi
-exit 0
+# Remove unnecessary files and folders
+#########################################
+print_message() {
+echo "> [$(date +'%Y-%m-%d')] $1"
+}
+cleanup() {
+[ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
+rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
+print_message "> Uploaded By Haitham "
+}
+cleanup
