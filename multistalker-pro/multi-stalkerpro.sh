@@ -26,6 +26,73 @@ sleep 3s
 
 else
 
+#Check and install dependencies
+echo "> checking dependencies please wait ..."
+sleep 3
+
+#check python version
+python=$(python -c "import platform; print(platform.python_version())")
+
+deps=( "enigma2-plugin-systemplugins-serviceapp" "exteplayer3" "gstplayer" "libc6" "libgcc1" "libstdc++6" "python3-core" "python3-cryptography" "python3-dateutil" "python3-fuzzywuzzy" "python3-levenshtein" "python3-pillow" "python3-rarfile" "python3-requests" "python3-six" "python3-sqlite3" "python3-zoneinfo" "uchardet" )
+
+#check python version
+python=$(python -c "import platform; print(platform.python_version())")
+sleep 1;
+case $python in 
+3.9.9)
+deps+=( "libpython3.9-1.0" )
+;;
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
+deps+=( "libpython3.12-1.0" )
+;;
+*)
+echo "> your image python version: $python is not supported"
+sleep 3
+exit 1
+;;
+esac
+
+left=">>>>"
+right="<<<<"
+LINE1="---------------------------------------------------------"
+LINE2="-------------------------------------------------------------------------------------"
+
+if [ -f /etc/opkg/opkg.conf ]; then
+  STATUS='/var/lib/opkg/status'
+  OSTYPE='Opensource'
+  OPKG='opkg update'
+  OPKGINSTAL='opkg install'
+elif [ -f /etc/apt/apt.conf ]; then
+  STATUS='/var/lib/dpkg/status'
+  OSTYPE='DreamOS'
+  OPKG='apt-get update'
+  OPKGINSTAL='apt-get install -y'
+fi
+
+install() {
+  if ! grep -qs "Package: $1" "$STATUS"; then
+    $OPKG >/dev/null 2>&1
+    rm -rf /run/opkg.lock
+    echo -e "> Need to install ${left} $1 ${right} please wait..."
+    echo "$LINE2"
+    sleep 0.8
+    echo
+    if [ "$OSTYPE" = "Opensource" ]; then
+      $OPKGINSTAL "$1"
+      sleep 1
+      clear
+    elif [ "$OSTYPE" = "DreamOS" ]; then
+      $OPKGINSTAL "$1" -y
+      sleep 1
+      clear
+    fi
+  fi
+}
+
+for i in "${deps[@]}"; do
+  install "$i"
+done
+
 # Configuration
 plugin="multistalker-pro"
 version="1.2"
@@ -124,68 +191,6 @@ exit 1
 ;;
 esac
 fi
-
-#Check and install dependencies
-echo "> checking dependencies please wait ..."
-sleep 3
-
-#check python version
-pythonversion=$(python -c "import platform; print(platform.python_version())")
-sleep 3s
-deps=( "enigma2-plugin-systemplugins-serviceapp" "exteplayer3" "gstplayer" "libc6" "python3-core" "python3-cryptography" "python3-dateutil" "python3-fuzzywuzzy" "python3-levenshtein" "python3-pillow" "python3-rarfile" "python3-requests" "python3-six" "python3-sqlite3" "uchardet" )
-
-case $pythonversion in 
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
-deps+=( "python3-core" );;
-3.9.9)
-deps+=( "enigma2" "libgcc1" "libpython3.9-1.0" "libstdc++6" );;
-*)
-echo "> your image python version: $python is not supported"
-sleep 3
-exit 1
-;;
-esac
-
-left=">>>>"
-right="<<<<"
-LINE1="---------------------------------------------------------"
-LINE2="-------------------------------------------------------------------------------------"
-
-if [ -f /etc/opkg/opkg.conf ]; then
-  STATUS='/var/lib/opkg/status'
-  OSTYPE='Opensource'
-  OPKG='opkg update'
-  OPKGINSTAL='opkg install'
-elif [ -f /etc/apt/apt.conf ]; then
-  STATUS='/var/lib/dpkg/status'
-  OSTYPE='DreamOS'
-  OPKG='apt-get update'
-  OPKGINSTAL='apt-get install -y'
-fi
-
-install() {
-  if ! grep -qs "Package: $1" "$STATUS"; then
-    $OPKG >/dev/null 2>&1
-    rm -rf /run/opkg.lock
-    echo -e "> Need to install ${left} $1 ${right} please wait..."
-    echo "$LINE2"
-    sleep 0.8
-    echo
-    if [ "$OSTYPE" = "Opensource" ]; then
-      $OPKGINSTAL "$1"
-      sleep 1
-      clear
-    elif [ "$OSTYPE" = "DreamOS" ]; then
-      $OPKGINSTAL "$1" -y
-      sleep 1
-      clear
-    fi
-  fi
-}
-
-for i in "${deps[@]}"; do
-  install "$i"
-done
 
 #Download & install package
 echo "> Downloading $plugin-$version package  please wait ..."
