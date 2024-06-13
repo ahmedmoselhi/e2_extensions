@@ -32,7 +32,7 @@ else
 if [  -d "/CONTROL" ]; then
 rm -r  /CONTROL >/dev/null 2>&1
 fi
-rm -rf /control >/dev/null 2>&1
+rm -rf /CONTROL >/dev/null 2>&1
 rm -rf /debian-binary >/dev/null 2>&1
 rm -rf /postinst >/dev/null 2>&1
 rm -rf /preinst >/dev/null 2>&1
