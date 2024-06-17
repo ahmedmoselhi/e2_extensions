@@ -26,7 +26,8 @@ case $python in
 if [ "$arch" == "mips" ]; then
 url1="$urlmips"
 targz_file="$plugin-py2.7.18-$version.tar.gz"
-elif [ "$arch" == "armv7ahf" ]; then
+exit 1 
+elif [ "$arch" == "armv7l" ]; then
 url1="$urlarm"
 targz_file="$plugin-py2.7.18-$version.tar.gz"
 fi
