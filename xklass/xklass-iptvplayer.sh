@@ -3,7 +3,7 @@
 # Configuration
 #########################################
 plugin="xklass"
-version="iptvplayer "
+version="iptvplayer"
 package="enigma2-plugin-extensions-$plugin"
 path="/usr/lib/enigma2/python/Plugins/Extensions/XKlass"
 targz_file="$plugin-$version.tar.gz"
