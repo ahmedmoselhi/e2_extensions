@@ -1,15 +1,7 @@
 #!/bin/sh
-echo ''
-echo '************************************************************'
-echo "**             STARTED  &   Removed Finished              **"
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4336998/   **"
-echo "************************************************************"
-echo ''
 
 # Configuration
-plugin="ipaudiopro"
+plugin="ipaudio"
 version="1.2"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
@@ -98,19 +90,19 @@ echo "> checking dependencies please wait ..."
 sleep 3
 #check python version
 python=$(python -c "import platform; print(platform.python_version())")
-sleep 1;
+sleep 1
 
-deps=("alsa-conf" "alsa-plugins" "alsa-state" "libasound2" "enigma2" "libc6" "libgcc1" "libasound2" "libstdc++6" "python3-core" "python3-cryptography")
+deps=("alsa-conf" "alsa-plugins" "alsa-state" "libasound2" "enigma2" "libc6" "libgcc1" "libasound2" "libstdc++6")
 
 case $python in 
 2.7.18)
-deps+=("libavcodec58" "libavformat58" "libpython2.7-1.0")
+deps+=("libavcodec58" "libavformat58" "libpython2.7-1.0" "python-core" "python-cryptography")
 ;;
 3.9.7|3.9.9)
-deps+=("libavcodec58" "libavformat58" "libpython3.9-1.0")
+deps+=("libavcodec58" "libavformat58" "libpython3.9-1.0" "python3-core" "python3-cryptography")
 ;;
 3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
-deps+=("libavcodec60" "libavformat60" "libpython3.12-1.0")
+deps+=("libavcodec60" "libavformat60" "libpython3.12-1.0" "python3-core" "python3-cryptography")
 ;;
 *)
 echo "> your image python version: $python is not supported"
@@ -118,18 +110,6 @@ sleep 3
 exit 1
 ;;
 esac
-
-
-# Check python
-pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
-deps=("wget")
-if [ "$pyVersion" = 3 ]; then
-  deps+=("alsa-plugins" "libasound2" "libavcodec60" "libavformat60" "libc6" "libgcc1" "libpython3.12-1.0" "libstdc++6" "python3-core" "python3-cryptography")
-else
-echo "> your device is not supported"
-sleep 3
-exit 1
-fi
 
 left=">>>>"
 right="<<<<"
