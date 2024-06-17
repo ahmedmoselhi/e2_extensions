@@ -22,34 +22,23 @@ arch=$(uname -m)
 python=$(python -c "import platform; print(platform.python_version())")
 
 case $python in 
+3.9.9)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py3.9-$version.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py3.9-$version.tar.gz"
+fi
+;;
+
 2.7.18)
 if [ "$arch" == "mips" ]; then
 url1="$urlmips"
-targz_file="$plugin-py2.7-$version.tar.gz"
-exit 1 
+targz_file="$plugin-py2-$version.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
 url1="$urlarm"
-targz_file="$plugin-py2.7-$version.tar.gz"
-fi
-;;
-
-3.9.7|3.9.9)
-if [ "$arch" == "mips" ]; then
-url1="$urlmips"
-targz_file="$plugin-py3.9-$version.tar.gz"
-elif [ "$arch" == "armv7l" ]; then
-url1="$urlarm"
-targz_file="$plugin-py3.9-$version.tar.gz"
-fi
-;;
-
-3.11.0|3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
-if [ "$arch" == "mips" ]; then
-url1="$urlmips"
-targz_file="$plugin-py3.11-$version.tar.gz"
-elif [ "$arch" == "armv7l" ]; then
-url1="$urlarm"
-targz_file="$plugin-py3.11-$version.tar.gz"
+targz_file="$plugin-py2-$version.tar.gz"
 fi
 ;;
 
@@ -93,7 +82,10 @@ if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
 $uninstall_command $package
 fi
-
+echo "*******************************************"
+echo "*             Removed Finished            *"
+echo "*            Uploaded By Haitham          *"
+echo "*******************************************"
 sleep 3
 exit 1
 else
@@ -104,6 +96,30 @@ check_and_remove_package
 #check and install dependencies
 echo "> checking dependencies please wait ..."
 sleep 3
+#check python version
+python=$(python -c "import platform; print(platform.python_version())")
+sleep 1;
+
+deps=("alsa-conf" "alsa-plugins" "alsa-state" "libasound2" "enigma2" "libc6" "libgcc1" "libasound2" "libstdc++6" "python3-core" "python3-cryptography")
+
+case $python in 
+2.7.18)
+deps+=("libavcodec58" "libavformat58" "libpython2.7-1.0")
+;;
+3.9.7|3.9.9)
+deps+=("libavcodec58" "libavformat58" "libpython3.9-1.0")
+;;
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
+deps+=("libavcodec60" "libavformat60" "libpython3.12-1.0")
+;;
+*)
+echo "> your image python version: $python is not supported"
+sleep 3
+exit 1
+;;
+esac
+
+
 # Check python
 pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
 deps=("wget")
@@ -159,7 +175,7 @@ done
 #download & install package
 echo "> Downloading $plugin-$version package  please wait ..."
 sleep 3
-wget -O $temp_dir/$targz_file --no-check-certificate $url
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
 tar -xzf $temp_dir/$targz_file -C /
 extract=$?
 rm -rf $temp_dir/$targz_file >/dev/null 2>&1
