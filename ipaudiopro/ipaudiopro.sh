@@ -10,7 +10,7 @@ echo ''
 
 # Configuration
 plugin="ipaudiopro"
-version="1.1"
+version="1.2"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
 
