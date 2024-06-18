@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Configuration
-plugin="ipaudio"
+plugin="ipaudiopro"
 version="1.2"
 package="enigma2-plugin-extensions-ipaudiopro"
 temp_dir="/tmp"
