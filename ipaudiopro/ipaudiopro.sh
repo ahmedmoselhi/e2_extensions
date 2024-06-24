@@ -34,7 +34,7 @@ targz_file="$plugin-py2-$version.tar.gz"
 fi
 ;;
 
-3.12.1|3.12.2|3.12.3)
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 if [ "$arch" == "mips" ]; then
 url1="$urlmips"
 targz_file="$plugin-py3.12-$version.tar.gz"
