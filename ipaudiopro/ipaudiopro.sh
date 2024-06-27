@@ -34,6 +34,17 @@ targz_file="$plugin-py2-$version.tar.gz"
 fi
 ;;
 
+3.11.0|3.11.1|3.11.2)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py3.11-$version.tar.gz"
+exit 1 
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py3.11-$version.tar.gz"
+fi
+;;
+
 3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 if [ "$arch" == "mips" ]; then
 url1="$urlmips"
@@ -100,6 +111,9 @@ deps+=("libavcodec58" "libavformat58" "libpython2.7-1.0" "python-core" "python-c
 ;;
 3.9.7|3.9.9)
 deps+=("libavcodec58" "libavformat58" "libpython3.9-1.0" "python3-core" "python3-cryptography")
+;;
+3.11.0|3.11.1|3.11.2)
+deps+=("libavcodec60" "libavformat60" "libpython3.11-1.0" "python3-core" "python3-cryptography")
 ;;
 3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
 deps+=("libavcodec60" "libavformat60" "libpython3.12-1.0" "python3-core" "python3-cryptography")
