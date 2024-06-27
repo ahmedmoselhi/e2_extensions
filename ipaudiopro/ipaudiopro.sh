@@ -45,6 +45,17 @@ targz_file="$plugin-py3.12-$version.tar.gz"
 fi
 ;;
 
+3.11.0|3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
+if [ "$arch" == "mips" ]; then
+url1="$urlmips"
+targz_file="$plugin-py3.11-$version.tar.gz"
+exit 1 
+elif [ "$arch" == "armv7l" ]; then
+url1="$urlarm"
+targz_file="$plugin-py3.11-$version.tar.gz"
+fi
+;;
+
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
