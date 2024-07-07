@@ -1,50 +1,57 @@
 #!/bin/sh
+
+# Configuration
+plugin="xtraevent"
+version="4.2"
+targz_file="$plugin-$version.tar.gz"
+package="enigma2-plugin-extensions-xtraevent"
+temp_dir="/tmp"
+url="https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent/xtraEvent_v4.2.tar.gz"
+
+# Determine package manager
+if command -v dpkg &> /dev/null; then
+package_manager="apt"
+status_file="/var/lib/dpkg/status"
+uninstall_command="apt-get purge --auto-remove -y"
+else
+package_manager="opkg"
+status_file="/var/lib/opkg/status"
+uninstall_command="opkg remove --force-depends"
+fi
+
+check_and_remove_package() {
 if [ -d /usr/lib/enigma2/python/Plugins/Extensions/xtraEvent ]; then
-echo "> removing package please wait..."
-sleep 3s 
+echo "> removing package old version please wait..."
+sleep 3
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/xtraEvent > /dev/null 2>&1
 rm -rf /usr/lib/enigma2/python/Components/Converter/xtra* > /dev/null 2>&1
 rm -rf /usr/lib/enigma2/python/Components/Renderer/xtra* > /dev/null 2>&1
 
-status='/var/lib/opkg/status'
-package='enigma2-plugin-extensions-xtraevent'
-if grep -q $package $status; then
-opkg remove $package > /dev/null 2>&1
+if grep -q "$package" "$status_file"; then
+echo "> Removing existing $package package, please wait..."
+$uninstall_command $package
 fi
-
 echo "*******************************************"
 echo "*             Removed Finished            *"
 echo "*            Uploaded By Haitham          *"
 echo "*******************************************"
-sleep 3s
-
+sleep 3
+exit 1
 else
+echo " " 
+fi  }
+check_and_remove_package
 
-#remove unnecessary files and folders
-if [  -d "/CONTROL" ]; then
-rm -r  /CONTROL >/dev/null 2>&1
-fi
-rm -rf /control >/dev/null 2>&1
-rm -rf /postinst >/dev/null 2>&1
-rm -rf /preinst >/dev/null 2>&1
-rm -rf /prerm >/dev/null 2>&1
-rm -rf /postrm >/dev/null 2>&1
-rm -rf /tmp/*.ipk >/dev/null 2>&1
-rm -rf /tmp/*.tar.gz >/dev/null 2>&1
- 
-#check install deps
+#check and install dependencies
 # Check python
 pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
 
-deps=( "wget" )
+deps=("unrar" "perl-module-io-zlib")
 
 if [ "$pyVersion" = 3 ]; then
-  deps+=( "python3-imaging" "python3-requests" )
+  deps+=( "python3-codecs" "python3-compression" "python3-core" "python3-difflib" "python3-json" "python3-requests" "python3-xmlrpc" )
 else
-
-python-imaging, python-requests
-  
-deps+=( "python-imaging" "python-requests" )
+deps+=( "python-codecs" "python-compression" "python-core" "python-difflib" "python-json" "python-requests" "python-xmlrpc" )
 fi
 
 left=">>>>"
@@ -88,43 +95,59 @@ for i in "${deps[@]}"; do
   install "$i"
 done
 
-#check install deps
-# Check python
-pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
-
-#config
-plugin=xtraevent
-version=4.2
-
-if [ "$pyVersion" = 3 ]; then
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent/xtraEvent_v4.2.tar.gz
-package=/var/volatile/tmp/$plugin-py3-$version.tar.gz
-else
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent/xtraEvent_v4.2.tar.gz
-package=/var/volatile/tmp/$plugin-py2-$version.tar.gz 
-fi
-
-#download & install
+#download & install package
 echo "> Downloading $plugin-$version package  please wait ..."
-sleep 3s
-
-wget -O $package --no-check-certificate $url
-tar -xzf $package -C /
+sleep 3
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
+tar -xzf $temp_dir/$targz_file -C /
 extract=$?
-rm -rf $package >/dev/null 2>&1
-
+rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
 echo ''
 if [ $extract -eq 0 ]; then
 echo "> $plugin-$version package installed successfully"
+sleep 3
+
+echo "> Setup the plugin..."
+# Configure ajpanel_settings
+touch "$temp_dir/temp_file"
+cat <<EOF > "$temp_dir/temp_file"
+config.plugins.xtraEvent.apis=True
+config.plugins.xtraEvent.deletFiles=False
+config.plugins.xtraEvent.extra3=True
+config.plugins.xtraEvent.FanartSearchType=movies
+config.plugins.xtraEvent.loc=/media/hdd/
+config.plugins.xtraEvent.searchMANUELnmbr=0
+config.plugins.xtraEvent.searchNUMBER=8
+config.plugins.xtraEvent.tmdbAPI=c7ca0c239088f1ae72a197d1b4be51b8
+config.plugins.xtraEvent.searchType=movie
+config.plugins.xtraEvent.timerHour=2
+config.plugins.xtraEvent.timerMod=Period
+config.plugins.xtraEvent.tmdbAPI=c7ca0c239088f1ae72a197d1b4be51b8
+config.plugins.xtraEvent.tvdb=True
+config.plugins.xtraEvent.tvdbAPI=a99d487bb3426e5f3a60dea6d3d3c7ef
+EOF
+
+# Update Enigma2 settings
+sed -i "/xtraEvent/d" /etc/enigma2/settings
+grep "config.plugins.xtraEvent.*" "$temp_dir/temp_file" >> /etc/enigma2/settings
+rm -rf "$temp_dir/temp_file" >/dev/null 2>&1
+
+sleep 2
+echo "> Setup done..., Please wait enigma2 restarting..."
+sleep 1
 echo "> Uploaded By Haitham "
-sleep 3s
 
+# Restart Enigma2 service or kill enigma2 based on the system
+if [ -f /etc/apt/apt.conf ]; then
+    sleep 2
+    systemctl restart enigma2
 else
-
+    sleep 2
+    killall -9 enigma2
+fi
+else
 echo "> $plugin-$version package installation failed"
-sleep 3s
+sleep 3
 fi
-
-fi
-exit
+    
