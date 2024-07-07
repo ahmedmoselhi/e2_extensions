@@ -1,13 +1,4 @@
 #!/bin/sh
-echo ''
-echo '************************************************************'
-echo "**                         STARTED                        **"
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4247338/   **"
-echo "************************************************************"
-echo ''
-sleep 3s
 
 # Configuration
 plugin="xtraevent"
@@ -52,8 +43,6 @@ fi  }
 check_and_remove_package
 
 #check and install dependencies
-echo "> checking dependencies please wait ..."
-sleep 3
 # Check python
 pyVersion=$(python -c"from sys import version_info; print(version_info[0])")
 
@@ -109,7 +98,7 @@ done
 #download & install package
 echo "> Downloading $plugin-$version package  please wait ..."
 sleep 3
-wget -O $temp_dir/$targz_file --no-check-certificate $url
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
 tar -xzf $temp_dir/$targz_file -C /
 extract=$?
 rm -rf $temp_dir/$targz_file >/dev/null 2>&1
