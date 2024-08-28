@@ -34,8 +34,8 @@ rm -rf /tmp/*.tar.gz >/dev/null 2>&1
 
 #config
 plugin=levi45-addon-manager
-version=10.1-r18
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/levi45-addon-manager/levi45-addon-manager-10.1-r18.tar.gz.tar.gz
+version=10.1-r25
+url=https://gitlab.com/hmeng80/extensions/-/raw/main/levi45-addon-manager/levi45-addon-manager-10.1-r25.tar.gz
 package=/var/volatile/tmp/$plugin-$version.tar.gz
 
 #download & install
