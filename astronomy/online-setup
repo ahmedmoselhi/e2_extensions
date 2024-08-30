@@ -1,0 +1,49 @@
+#!/bin/bash
+# coding BY: Haitham 
+
+Link='https://gitlab.com/hmeng80/extensions/-/raw/main/astronomy/'
+
+PkgName="enigma2/python/Plugins/Extensions/Astronomy"
+
+if [ -f /etc/opkg/opkg.conf ]; then
+    status='/var/lib/opkg/status'
+    update='opkg update'
+    install='opkg install'
+    remove='opkg remove --force-depends'
+elif [ -f /etc/apt/apt.conf ]; then
+    status='/var/lib/dpkg/status'
+    update='apt-get update'
+    install='apt-get install --fix-broken --yes --assume-yes'
+    remove='apt-get purge --auto-remove'
+fi
+
+${update} >/dev/null 2>&1
+cam_del_old_versions() {
+    if grep -qs "Package: $1" "${status}"; then
+        ${remove} "$1"
+    fi
+}
+
+curl --help >/dev/null 2>&1 && DOWNLOADER="curl -L -J -s -o" || DOWNLOADER="wget --no-check-certificate -q -O"
+
+VER=$($DOWNLOADER - "${Link}version")
+
+[ -z "$VER" ] && {
+    printf "Error ! The online version was not recognized !\n"
+    exit 1
+}
+
+FNAME=${PkgName}_${VER}_all.$([ -d /etc/dpkg ] && echo -n 'deb' || echo -n 'ipk')
+
+rm -f "/tmp/${FNAME}"
+
+$DOWNLOADER "/tmp/${FNAME}" "${Link}${FNAME}" || {
+    printf "Error ! File download failed !\n"
+    exit 1
+}
+
+cam_del_old_versions ${PkgName}
+
+${install} "/tmp/${FNAME}"
+
+rm -f "/tmp/${FNAME}"
