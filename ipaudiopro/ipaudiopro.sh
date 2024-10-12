@@ -1,14 +1,13 @@
 #!/bin/sh
 
 # Configuration
+#########################################
 plugin="ipaudiopro"
-version="1.3"
-package="enigma2-plugin-extensions-ipaudiopro"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro"
+version=$(wget $git_url/version -qO- | awk 'NR==1')
+plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/IPaudioPro"
+package="enigma2-plugin-extensions-$plugin"
 temp_dir="/tmp"
-
-#determine plugin url based on image version and device arch
-urlarm="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm"
-urlmips="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips"
 
 arch=$(uname -m)
 python=$(python -c "import platform; print(platform.python_version())")
@@ -16,44 +15,55 @@ python=$(python -c "import platform; print(platform.python_version())")
 case $python in 
 3.9.9)
 if [ "$arch" == "mips" ]; then
-url1="$urlmips"
-targz_file="$plugin-py3.9-$version.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.9-1.3.tar.gz"
+targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="$urlarm"
-targz_file="$plugin-py3.9-$version.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.9-1.3.tar.gz"
+targz_file="$plugin-arm.tar.gz"
 fi
 ;;
 
 2.7.18)
 if [ "$arch" == "mips" ]; then
-url1="$urlmips"
-targz_file="$plugin-py2-$version.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py2-1.3.tar.gz"
+targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="$urlarm"
-targz_file="$plugin-py2-$version.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py2-1.3.tar.gz"
+targz_file="$plugin-arm.tar.gz"
 fi
 ;;
 
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
+3.12.1|3.12.2|3.12.3|3.12.4)
 if [ "$arch" == "mips" ]; then
-url1="$urlmips"
-targz_file="$plugin-py3.12-$version.tar.gz"
-exit 1 
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.12-1.3.tar.gz"
+targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="$urlarm"
-targz_file="$plugin-py3.12-$version.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.12-1.3.tar.gz"
+targz_file="$plugin-arm.tar.gz"
 fi
 ;;
-
+3.12.5|3.12.6)
+if [ "$arch" == "mips" ]; then
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-mips-ff7.tar.gz"
+targz_file="$plugin-mips.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-arm-ff7.tar.gz"
+targz_file="$plugin-arm.tar.gz"
+fi
+;;
+3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
+wget -q "--no-check-certificate" https://gitlab.com/eliesat/extensions/-/raw/main/ipaudiopro/ipaudiopro.sh -O - | /bin/sh
+exit 1
+;;
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
 exit 1
 ;;
 esac
-url="$url1"/"$targz_file"
 
 # Determine package manager
+#########################################
 if command -v dpkg &> /dev/null; then
 package_manager="apt"
 status_file="/var/lib/dpkg/status"
@@ -64,15 +74,17 @@ status_file="/var/lib/opkg/status"
 uninstall_command="opkg remove --force-depends"
 fi
 
+#check and_remove package old version
+#########################################
 check_and_remove_package() {
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/IPaudioPro ]; then
+if [ -d $plugin_path ]; then
 echo "> removing package old version please wait..."
-sleep 3
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/IPaudioPro > /dev/null 2>&1
+sleep 3 
+rm -rf $plugin_path > /dev/null 2>&1
 
 if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
-$uninstall_command $package
+$uninstall_command $package > /dev/null 2>&1
 fi
 echo "*******************************************"
 echo "*             Removed Finished            *"
@@ -86,36 +98,25 @@ fi  }
 check_and_remove_package
 
 #check and install dependencies
-echo "> checking dependencies please wait ..."
-sleep 3
+#######################################
+pyv=$(python -c "import sys; print('.'.join(map(str, sys.version_info[:2])))")
 #check python version
 python=$(python -c "import platform; print(platform.python_version())")
 sleep 1
+deps=("alsa-conf" "alsa-plugins" "alsa-state" "libasound2" "enigma2" "libc6" "libgcc1" "libasound2" "libstdc++6" "libpython${pyv}-1.0")
 
-deps=("alsa-conf" "alsa-plugins" "alsa-state" "libasound2" "enigma2" "libc6" "libgcc1" "libasound2" "libstdc++6")
-
-case $python in 
-2.7.18)
-deps+=("libavcodec58" "libavformat58" "libpython2.7-1.0" "python-core" "python-cryptography")
-;;
-3.9.7|3.9.9)
-deps+=("libavcodec58" "libavformat58" "libpython3.9-1.0" "python3-core" "python3-cryptography")
-;;
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6)
-deps+=("libavcodec60" "libavformat60" "libpython3.12-1.0" "python3-core" "python3-cryptography")
-;;
-*)
-echo "> your image python version: $python is not supported"
-sleep 3
-exit 1
-;;
-esac
+if [ "$(opkg info libavcodec60 | grep -Fic Package)" = 1 ]; then
+deps+=("libavcodec60" "libavformat60")
+elif [ "$(opkg info libavcodec58 | grep -Fic Package)" = 1 ]; then
+deps+=("libavcodec58" "libavformat58")
+elif [ "$(opkg info libavcodec61 | grep -Fic Package)" = 1 ]; then
+deps+=("libavcodec61" "libavformat61")
+fi
 
 left=">>>>"
 right="<<<<"
 LINE1="---------------------------------------------------------"
 LINE2="-------------------------------------------------------------------------------------"
-
 if [ -f /etc/opkg/opkg.conf ]; then
   STATUS='/var/lib/opkg/status'
   OSTYPE='Opensource'
@@ -147,25 +148,39 @@ install() {
     fi
   fi
 }
-
 for i in "${deps[@]}"; do
   install "$i"
 done
 
 #download & install package
+#########################################
+download_and_install_package() {
 echo "> Downloading $plugin-$version package  please wait ..."
 sleep 3
-wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
-tar -xzf $temp_dir/$targz_file -C /
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url1
+tar -xzf $temp_dir/$targz_file -C / > /dev/null 2>&1
 extract=$?
 rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
-echo ''
 if [ $extract -eq 0 ]; then
-echo "> $plugin-$version package installed successfully"
-echo "> Uploaded By Haitham "
+  echo "> $plugin-$version package installed successfully"
+  sleep 3
+  echo ""
 else
-echo "> $plugin-$version package installation failed"
-sleep 3
-fi
+  echo "> $plugin-$version package download failed"
+  sleep 3
+fi  }
+download_and_install_package
+
+# Remove unnecessary files and folders
+#########################################
+print_message() {
+echo "> [$(date +'%Y-%m-%d')] $1"
+}
+cleanup() {
+[ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
+rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
+print_message "> Uploaded By Haitham "
+}
+cleanup
     
