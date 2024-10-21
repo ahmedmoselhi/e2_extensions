@@ -15,30 +15,40 @@ python=$(python -c "import platform; print(platform.python_version())")
 case $python in 
 3.9.9)
 if [ "$arch" == "mips" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.9-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.9-1.4.tar.gz"
 targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.9-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.9-1.4.tar.gz"
 targz_file="$plugin-arm.tar.gz"
 fi
 ;;
 
 2.7.18)
 if [ "$arch" == "mips" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py2-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py2-1.4.tar.gz"
 targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py2-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py2-1.4.tar.gz"
+targz_file="$plugin-arm.tar.gz"
+fi
+;;
+
+3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
+if [ "$arch" == "mips" ]; then
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.11-1.4.tar.gz"
+targz_file="$plugin-mips.tar.gz"
+elif [ "$arch" == "armv7l" ]; then
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.11-1.4.tar.gz"
 targz_file="$plugin-arm.tar.gz"
 fi
 ;;
 
 3.12.1|3.12.2|3.12.3|3.12.4)
 if [ "$arch" == "mips" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.12-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-py3.12-1.4.tar.gz"
 targz_file="$plugin-mips.tar.gz"
 elif [ "$arch" == "armv7l" ]; then
-url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.12-1.3.tar.gz"
+url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro-py3.12-1.4.tar.gz"
 targz_file="$plugin-arm.tar.gz"
 fi
 ;;
@@ -51,10 +61,7 @@ url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro
 targz_file="$plugin-arm.tar.gz"
 fi
 ;;
-3.11.1|3.11.2|3.11.3|3.11.4|3.11.5|3.11.6)
-wget -q "--no-check-certificate" https://gitlab.com/eliesat/extensions/-/raw/main/ipaudiopro/ipaudiopro.sh -O - | /bin/sh
-exit 1
-;;
+
 *)
 echo "> your image python version: $python is not supported"
 sleep 3
