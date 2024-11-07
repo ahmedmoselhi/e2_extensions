@@ -3,7 +3,7 @@
 # Configuration
 #########################################
 plugin="xtraevent"
-git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent/"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/xtraEvent"
 package="enigma2-plugin-extensions-$plugin"
