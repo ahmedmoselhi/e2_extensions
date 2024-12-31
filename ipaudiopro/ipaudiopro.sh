@@ -52,7 +52,7 @@ url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/arm/ipaudiopro
 targz_file="$plugin-arm.tar.gz"
 fi
 ;;
-3.12.5|3.12.6)
+3.12.5|3.12.6|3.12.7|3.12.8)
 if [ "$arch" == "mips" ]; then
 url1="https://gitlab.com/hmeng80/extensions/-/raw/main/ipaudiopro/mips/ipaudiopro-mips-ff7.tar.gz"
 targz_file="$plugin-mips.tar.gz"
