@@ -42,7 +42,7 @@ case $python in
 3.9.9)
 deps+=( "libpython3.9-1.0" )
 ;;
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8)
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8|3.12.9)
 deps+=( "libpython3.12-1.0" )
 ;;
 *)
@@ -108,7 +108,7 @@ sleep 3s
 
 if [ "$arch" == "aarch64" ]; then
 case $pythonversion in 
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8)
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8|3.12.9)
 #check image name 
 if [ -f /usr/lib/enigma2/python/Screens/BpBlue.pyc ]; then
     echo ""
@@ -135,7 +135,7 @@ esac
 
 elif [ "$arch" == "mips" ]; then
 case $pythonversion in 
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8)
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8|3.12.9)
 #check image name 
 if [ -f /usr/lib/enigma2/python/Screens/BpBlue.pyc ]; then
     echo ""
@@ -164,7 +164,7 @@ esac
 
 elif [ "$arch" == "armv7l" ]; then
 case $pythonversion in 
-3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8)
+3.12.0|3.12.1|3.12.2|3.12.3|3.12.4|3.12.5|3.12.6|3.12.7|3.12.8|3.12.9)
 #check image name 
 if [ -f /usr/lib/enigma2/python/Screens/BpBlue.pyc ]; then
     echo ""
