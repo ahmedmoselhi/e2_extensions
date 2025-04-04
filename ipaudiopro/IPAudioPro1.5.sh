@@ -168,7 +168,7 @@ exit 1
 esac
 
 plugin="${package}_${version}_${ARCH}_${pp}_${ff}"
-site="https://gitlab.com/eliesat/extensions/-/raw/main/ipaudiopro/1.5"
+site="https://raw.githubusercontent.com/zKhadiri/IPAudioPro-Releases-/refs/heads/main"
 temp_dir="/tmp"
 
 
