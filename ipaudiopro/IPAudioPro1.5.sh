@@ -1,179 +1,255 @@
 #!/bin/bash
 
-# ---------------------------
-# IPAudioPro Setup Script
-# ---------------------------
-# Project: IPAudioPro
-# Author: zKhadiri
-# ---------------------------
+#configuration
+###########################################
 
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-CYAN='\033[0;36m'
-RESET='\033[0m'
+package="enigma2-plugin-extensions-ipaudiopro"
+version="1.5"
+#aarch64 armv7ahf-neon armv7athf-neon armv7a-neon armv7a cortexa15hf-neon-vfpv4 cortexa9hf-neon mips32el sh4
 
-IPK=""
-ARCH=""
-PY_VER=""
-VERSION=1.5
-FFMPEG_VERSION=""
-BASE_URL="https://raw.githubusercontent.com/zKhadiri/IPAudioPro-Releases-/refs/heads/main"
+PY=python
+[[ -e /usr/bin/python3 ]] && PY=python3
+export D=${D}
 
-
-SUPPORTED_FFMPEG_VERSIONS=(
-    4.4.3
-    6.1
-    7.0
-    7.1
-)
-
-
-welcome_message() {
-    echo -e "${CYAN}##########################################${RESET}"
-    echo -e "${YELLOW}###    Welcome to IPAudioPro Setup!    ###${RESET}"
-    echo -e "${CYAN}##########################################${RESET}"
+get_oever() {
+	OEVER=$($PY - <<END
+import sys
+sys.path.append('/usr/lib/enigma2/python')
+try:
+	from boxbranding import getOEVersion
+	oever = getOEVersion()
+	print(oever)
+except:
+	print("unknown")
+END
+	)
+	OEVER=$(echo $OEVER | sed "s/OE-Alliance //")
+	if [ "x$OEVER" == "xunknown" ]; then
+		if [[ -x "/usr/bin/openssl" ]]; then
+			SSLVER=$(openssl version | awk '{ print $2 }')
+			case "$SSLVER" in
+				1.0.2a|1.0.2b|1.0.2c|1.0.2d|1.0.2e|1.0.2f)
+					OEVER="unknown"
+					;;
+				1.0.2g|1.0.2h|1.0.2i)
+					OEVER="3.4"
+					;;
+				1.0.2j)
+					OEVER="4.0"
+					;;
+				1.0.2k|1.0.2l)
+					OEVER="4.1"
+					;;
+				1.0.2m|1.0.2n|1.0.2o|1.0.2p)
+					OEVER="4.2"
+					;;
+				1.0.2q|1.0.2r|1.0.2s)
+					OEVER="4.3"
+					;;
+				*)
+					OEVER="unknown"
+					;;
+			esac
+		fi
+	fi
 }
 
+get_arch() {
+	ARCH=$($PY - <<END
+import sys
+sys.path.append('/usr/lib/enigma2/python')
+try:
+	from boxbranding import getImageArch
+	arch = getImageArch()
+	print(arch)
+except:
+	print("unknown")
+END
+	)
+	if [ "x$ARCH" == "xunknown" ]; then
+		case "$OEVER" in
+			3.4|4.0)
+				ARCH="armv7a-neon"
+				;;
+			4.1)
+				ARCH="armv7athf-neon"
+				;;
+			*)
+				ARCH="armv7a"
+				;;
+		esac
+		echo $(uname -m) | grep -q "aarch64" && ARCH="aarch64"
+		echo $(uname -m) | grep -q "mips" && ARCH="mips32el"
+		echo $(uname -m) | grep -q "sh4" && ARCH="sh4"
+		if echo $(uname -m) | grep -q "armv7l"; then
+			echo $(cat /proc/cpuinfo | grep "CPU part" | uniq) | grep -q "0xc09" && ARCH="cortexa9hf-neon"
+			if echo $(cat /proc/cpuinfo | grep "CPU part" | uniq) | grep -q "0x00f"; then
+				case "$OEVER" in
+					3.4)
+						ARCH="armv7ahf-neon"
+						;;
+					*)
+						ARCH="cortexa15hf-neon-vfpv4"
+						;;
+				esac
+			fi
+		fi
+	fi
+}
 
-detect_python_version() {
-    if command -v python3 &>/dev/null; then
-        PYTHON_VERSION=$(python3 --version 2>&1 | awk '{print $2}')
-        PYTHON_VERSION=$(echo "$PYTHON_VERSION" | cut -d'.' -f1-2)
-        echo $PYTHON_VERSION
-    elif command -v python &>/dev/null; then
-        PYTHON_VERSION=$(python --version 2>&1 | awk '{print $2}')
-        PYTHON_VERSION=$(echo "$PYTHON_VERSION" | cut -d'.' -f1-2)
-        echo $PYTHON_VERSION
+check_compat() {
+	case "$OEVER" in
+		unknown)
+			echo Broken boxbranding ...
+			exit 1
+			;;
+		3.4)
+			;;
+		3.*)
+			echo Your image is EOL ...
+			exit 1
+			;;
+		2.*)
+			echo Your image is EOL ...
+			exit 1
+			;;
+		1.*)
+			echo Your image is EOL ...
+			exit 1
+			;;
+		0.*)
+			echo Your image is EOL ...
+			exit 1
+			;;
+	esac
+	if [ "x$ARCH" == "xunknown" ]; then
+		echo Broken boxbranding ...
+		exit 1
+	fi
+}
+
+get_oever
+get_arch
+check_compat
+
+#check python version
+python=$(python -c "import platform; print(platform.python_version())")
+sleep 1;
+case $python in 
+2.*)
+ff="ff4.4.3"
+pp="py2.7"
+;;
+3.9.*)
+ff="ff4.4.3"
+pp="py3.9"
+;;
+3.11.*)
+ff="ff6.1"
+pp="py3.11"
+;;
+3.12.[1-5])
+ff="ff6.1"
+pp="py3.12"
+;;
+3.12.[6-9])
+ff="ff7.1"
+pp="py3.12"
+;;
+3.13.*)
+ff="ff7.1"
+pp="py3.13"
+;;
+*)
+echo "> your image python version: $python is not supported"
+sleep 3
+exit 1
+;;
+esac
+
+plugin="${package}_${version}_${ARCH}_${pp}_${ff}"
+site="https://gitlab.com/eliesat/extensions/-/raw/main/ipaudiopro/1.5"
+temp_dir="/tmp"
+
+
+print_message() {
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1"
+}
+
+# Determine package manager and plugin extension
+###########################################
+if command -v dpkg &> /dev/null; then
+    package_manager="apt"
+    install_command="dpkg -i --force-overwrite"
+    uninstall_command="apt-get purge --auto-remove -y"
+    status_file="/var/lib/dpkg/status"
+    plugin_extension="deb"
+else
+    package_manager="opkg"
+    install_command="opkg install --force-reinstall"
+    uninstall_command="opkg remove --force-depends"
+    status_file="/var/lib/opkg/status"
+    plugin_extension="ipk"
+fi
+
+#determine and check url
+###########################################
+url="$site/$plugin.$plugin_extension"
+if wget -q --method=HEAD $url; then
+  pluginextension=found
+else
+  print_message "> $plugin.$plugin_extension not found"
+  print_message "> your device is not supported"
+exit 1
+fi
+
+# Functions
+###########################################
+cleanup() {
+    print_message "> Performing cleanup..."
+    [ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
+    rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
+    print_message "> Cleanup completed."
+}
+
+#check andd install or remove package
+###########################################
+check_and_install_package() {
+
+plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/IPaudioPro"
+if [ -d $plugin_path ]; then
+    print_message "> removing package old version please wait..."
+    sleep 3 
+    rm -rf $plugin_path > /dev/null 2>&1
+
+    if grep -q "$plugin.$plugin_extension" "$status_file"; then
+        $uninstall_command $plugin.$plugin_extension > /dev/null 2>&1
+    fi
+echo "*******************************************"
+echo "*             Removed Finished            *"
+echo "*            Uploaded By Eliesat          *"
+echo "*******************************************"
+sleep 3
+exit 1
+fi
+    print_message "> Downloading $plugin.$plugin_extension, please wait..."
+    wget -q --show-progress $url -P "$temp_dir"
+    if [ $? -ne 0 ]; then
+        print_message "> Failed to download $plugin.$plugin_extension from $url"
+        exit 1
+    fi
+sleep 3
+    print_message "> Installing $plugin.$plugin_extension, please wait..."
+    $install_command "$temp_dir/$plugin.$plugin_extension"
+    if [ $? -eq 0 ]; then
+    wget -qO $plugin_path/logo.png $site/logo.png
+        print_message "> $plugin.$plugin_extension installed successfully."
     else
-        echo "Python is not installed. Please install Python."
+        print_message "> Installation failed."
         exit 1
     fi
 }
 
-
-detect_ffmpeg_version() {
-    if opkg status ffmpeg &>/dev/null; then
-        FFMPEG_VERSION=$(opkg status ffmpeg | grep -i '^Version:' | awk '{print $2}' | cut -d'-' -f1)
-        MAJOR_VERSION=$(echo "$FFMPEG_VERSION" | cut -d'.' -f1)
-        if (( MAJOR_VERSION > 4 )); then
-            FFMPEG_VERSION=$(echo "$FFMPEG_VERSION" | cut -d'.' -f1,2)
-        fi
-        if [[ " ${SUPPORTED_FFMPEG_VERSIONS[@]} " =~ " $FFMPEG_VERSION " ]]; then
-            echo -e "${GREEN}FFmpeg version $FFMPEG_VERSION is supported.${RESET}"
-        else
-            echo -e "${YELLOW}FFmpeg version $FFMPEG_VERSION is not supported.${RESET}"
-            echo -e "${CYAN}Supported versions are: ${SUPPORTED_FFMPEG_VERSIONS[*]}${RESET}"
-            exit 1
-        fi
-    else
-        echo -e "${YELLOW}FFmpeg is not installed. Installing FFmpeg...${RESET}"
-        opkg update && opkg install ffmpeg
-        if opkg status ffmpeg &>/dev/null; then
-            detect_ffmpeg_version
-        else
-            echo -e "${RED}Failed to install FFmpeg. Please check opkg feed.${RESET}"
-            exit 1
-        fi
-    fi
-}
-
-
-
-detect_cpu_arch() {
-    echo "Checking Python version..."
-    PY_VER=$(detect_python_version)
-    echo "Python version: $PY_VER"
-
-    echo "Checking FFmpeg version..."
-    detect_ffmpeg_version
-
-    echo "Detecting CPU architecture..."
-    CPU_ARCH=$(uname -m)
-    echo -e "CPU architecture: ${GREEN}${CPU_ARCH}${RESET}"
-
-    if [[ "$CPU_ARCH" == *"arm"* ]]; then
-        ARCH=$(detect_arm_arch)
-        if [[ "$ARCH" != "unknown" ]]; then
-            CPU_ARCH="arm"
-            IPK="enigma2-plugin-extensions-ipaudiopro_${VERSION}_${ARCH}_py${PY_VER}_ff${FFMPEG_VERSION}.ipk"
-            echo -e "Detected architecture: ${GREEN}${ARCH}${RESET}"
-        else
-            echo -e "${RED}Unsupported architecture: ${ARCH}${RESET}"
-            exit 1
-        fi
-    elif [[ "$CPU_ARCH" == *"mips"* ]]; then
-        ARCH="mips32el"
-        IPK="enigma2-plugin-extensions-ipaudiopro_${VERSION}_${ARCH}_py${PY_VER}_ff${FFMPEG_VERSION}.ipk"
-        echo "Detected architecture: mipsel"
-    elif [[ "$CPU_ARCH" == *"aarch64"* ]]; then
-        ARCH="aarch64"
-        IPK="enigma2-plugin-extensions-ipaudiopro_${VERSION}_${ARCH}_py${PY_VER}_ff${FFMPEG_VERSION}.ipk"
-        echo "Detected architecture: aarch64"
-    else
-        echo -e "${RED}Unsupported architecture: ${CPU_ARCH}${RESET}"
-        exit 1
-    fi
-}
-
-
-detect_arm_arch() {
-    OPKG_DIR="/etc/opkg/"
-    if [[ -d "$OPKG_DIR" ]]; then
-        if ls "$OPKG_DIR" | grep -q "cortexa15hf-neon-vfpv4"; then
-            echo "cortexa15hf-neon-vfpv4"
-        elif ls "$OPKG_DIR" | grep -q "cortexa9hf-neon"; then
-            echo "cortexa9hf-neon"
-        elif ls "$OPKG_DIR" | grep -q "cortexa7hf-vfp"; then
-            echo "cortexa7hf-vfp"
-        elif ls "$OPKG_DIR" | grep -q "armv7ahf-neon"; then
-            echo "armv7ahf-neon"
-        else
-            echo "unknown"
-        fi
-    else
-        echo "unknown"
-    fi
-}
-
-
-restart_box(){
-    killall -9 enigma2
-    exit 0
-}
-
-
-install_plugin() {
-    welcome_message
-    detect_cpu_arch
-    
-    echo "Checking if IPAudioPro is installed..."
-
-    INSTALLED_VERSION=$(opkg status enigma2-plugin-extensions-ipaudiopro | grep -i 'Version:' | awk '{print $2}' | sed 's/+.*//')
-    echo "Current version: $VERSION"
-    
-    if [[ -n "$INSTALLED_VERSION" ]]; then
-        echo "Current installed version: $INSTALLED_VERSION"
-
-        if [[ "$(echo -e "$INSTALLED_VERSION\n$VERSION" | sort -V | tail -n1)" == "$VERSION" ]]; then
-            echo "Newer version found. Installing version $VERSION..."
-            opkg remove enigma2-plugin-extensions-ipaudiopro
-            IPK_URL="${BASE_URL}/v${VERSION}/python${PY_VER}/${CPU_ARCH}/${IPK}"
-            wget -q "--no-check-certificate" -O "/tmp/${IPK}" "$IPK_URL"
-            opkg install "/tmp/${IPK}"
-            rm -f "/tmp/${IPK}"
-            restart_box
-        else
-            echo "IPAudioPro is already up to date (version $INSTALLED_VERSION). No action needed."
-        fi
-    else
-        echo "IPAudioPro is not installed. Installing..."
-        IPK_URL="${BASE_URL}/v${VERSION}/python${PY_VER}/${CPU_ARCH}/${IPK}"
-        wget -q "--no-check-certificate" -O "/tmp/${IPK}" "$IPK_URL"
-        opkg install "/tmp/${IPK}"
-        rm -f "/tmp/${IPK}"
-        restart_box
-    fi
-    exit 0
-}
-
-install_plugin
+# Main
+trap cleanup EXIT
+check_and_install_package
