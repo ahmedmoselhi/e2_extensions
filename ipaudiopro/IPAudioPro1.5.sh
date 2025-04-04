@@ -227,7 +227,7 @@ if [ -d $plugin_path ]; then
     fi
 echo "*******************************************"
 echo "*             Removed Finished            *"
-echo "*            Uploaded By Eliesat          *"
+echo "*            Uploaded By Haitham          *"
 echo "*******************************************"
 sleep 3
 exit 1
