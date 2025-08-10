@@ -2,7 +2,7 @@
 
 # Configuration
 #########################################
-plugin="servicescanupdates"
+plugin="ServiceScanUpdates"
 git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/ServiceScanUpdates"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/ServiceScanUpdates"
