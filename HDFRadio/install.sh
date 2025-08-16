@@ -153,7 +153,7 @@ exit 1
 esac
 
 plugin="${package}_${version}_${pp}_${ARCH}"
-site="https://gitlab.com/hmeng80/extensions/-/raw/main/HDFRadio"
+site="https://github.com/openhdf/hdfradio/releases/download/hdfradio"
 temp_dir="/tmp"
 
 
