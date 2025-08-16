@@ -4,7 +4,7 @@
 ###########################################
 
 package="enigma2-plugin-extensions-hdfradio"
-version="2.22.1"
+version="2.22.2"
 #aarch64 armv7ahf-neon armv7athf-neon armv7a-neon armv7a cortexa15hf-neon-vfpv4 cortexa9hf-neon mips32el sh4
 
 PY=python
