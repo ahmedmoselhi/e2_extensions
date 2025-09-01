@@ -66,9 +66,45 @@ rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
 if [ $extract -eq 0 ]; then
 PluginName="HistoryZapSelector"
-pyver=$(python -V 2>&1 | cut -d\  -f2 | awk -F "." '{print $1$2}')
-destination="/usr/lib/enigma2/python/Plugins/Extensions/$PluginName"
-cp -a $destination/$pyver/. $destination/ > /dev/null 2>&1
+
+check_ver() {
+    pyver=$($1 -V 2>&1 | cut -d\  -f2 | awk -F "." '{print $1$2}')
+}
+
+check_ver python
+if ! [[ $pyver =~ $re ]] ; then
+    check_ver python3
+fi
+if ! [[ $pyver =~ $re ]] ; then
+    :
+    exit 1
+fi
+
+path="/usr/lib/enigma2/python"
+destination="$path/Plugins/Extensions/$PluginName"
+cp -a /tmp/$pyver/. $destination > /dev/null 2>&1
+if [ $? -eq 0 ];then
+    if [ -d "/etc/dpkg" ]; then
+        linkR="$path/Components/Renderer/EventListDisplay.py"
+        linkC="$path/Components/Converter/EventList.py"
+        if [ ! -L $linkR ]; then
+            ln -s $destination/modules/EventListDisplay.py $linkR > /dev/null 2>&1
+        fi
+        if [ ! -L $linkC ]; then
+            ln -s $destination/modules/EventList.py $linkC > /dev/null 2>&1
+        fi
+    fi
+    find /tmp/ -type d -name '[0-9]*' -exec rm -r {} + -depth > /dev/null 2>&1
+    find $(pwd)/ /tmp/ -name "enigma2-plugin-extensions-historyzap_*.*" -type f -exec rm {} + > /dev/null 2>&1
+    type systemctl > /dev/null 2>&1 && path="dpkg" || path="opkg"
+    path="/var/lib/$path/info/enigma2-plugin-extensions-historyzap.list"
+    sed -i "/^\/tmp/d" $path > /dev/null 2>&1
+    sed -i "/^$/d" $path > /dev/null 2>&1
+    :
+else
+    :
+    exit 1
+fi
   echo "> $plugin-$version package installed successfully"
   sleep 3
   echo ""
