@@ -1,65 +1,37 @@
 #!/bin/sh
-
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/Bitrate ]; then
-echo "> removing package please wait..."
-sleep 3s 
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/Bitrate > /dev/null 2>&1
-
-status='/var/lib/opkg/status'
-package='enigma2-plugin-extensions-bitrate'
-
-if grep -q $package $status; then
-opkg remove $package > /dev/null 2>&1
-fi
-
+#
 echo ''
 echo '************************************************************'
-echo '**                      Removed Finished                  **'                     
+echo "**                         STARTED                        **"
 echo '************************************************************'
 echo "**                 Uploaded by: Haitham                   **"
 echo "************************************************************"
-sleep 3s
-
-else
-
-#remove unnecessary files and folders
-if [  -d "/CONTROL" ]; then
-rm -r  /CONTROL >/dev/null 2>&1
-fi
-rm -rf /control >/dev/null 2>&1
-rm -rf /postinst >/dev/null 2>&1
-rm -rf /preinst >/dev/null 2>&1
-rm -rf /prerm >/dev/null 2>&1
-rm -rf /postrm >/dev/null 2>&1
-rm -rf /tmp/*.ipk >/dev/null 2>&1
-rm -rf /tmp/*.tar.gz >/dev/null 2>&1
-
-#config
-plugin=bitrate-mod-ariad
-version=1.0
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/bitrate/bitrate-mod-ariad-1.0.tar.gz
-package=/var/volatile/tmp/$plugin-$version.tar.gz
-
-#download & install
-echo "> Downloading $plugin-$version package  please wait ..."
-sleep 3s
-
-wget -O $package --no-check-certificate $url
-tar -xzf $package -C /
-extract=$?
-rm -rf $package >/dev/null 2>&1
-
 echo ''
-if [ $extract -eq 0 ]; then
-echo "> $plugin-$version package installed successfully"
-echo "> Uploaded By Haitham "
 sleep 3s
 
-else
+wget -O /tmp/bitrate-mod-ariad-1.0.tar.gz "https://gitlab.com/hmeng80/extensions/-/raw/main/bitrate/bitrate-mod-ariad-1.0.tar.gz"
 
-echo "> $plugin-$version package installation failed"
-sleep 3s
-fi
+tar -xzf /tmp/*.tar.gz -C /
 
-fi
-exit 0
+rm -r /tmp/bitrate-mod-ariad-1.0.tar.gz
+
+sleep 2;
+# === image configuration ===
+#######################################
+
+sleep 1
+rm -rf /tmp/file.txt
+touch /tmp/file.txt
+
+cat <<EOF >> /tmp/file.txt
+config.plugins.bitrate.background=#54111112
+config.plugins.bitrate.show_in_menu=infobar
+config.plugins.bitrate.style_skin=compact
+config.plugins.bitrate.x=450
+config.plugins.bitrate.y=645
+EOF
+
+sleep 1
+
+mv /tmp/file.txt /etc/enigma2/settings
+sleep 1
