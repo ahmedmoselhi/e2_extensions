@@ -15,11 +15,9 @@ tar -xzf /tmp/*.tar.gz -C /
 
 rm -r /tmp/bitrate-mod-ariad-1.0.tar.gz
 
-sleep 2;
+sleep 1;
 # === image configuration ===
 #######################################
-
-sleep 1
 rm -rf /tmp/file.txt
 touch /tmp/file.txt
 
@@ -30,8 +28,6 @@ config.plugins.bitrate.style_skin=compact
 config.plugins.bitrate.x=450
 config.plugins.bitrate.y=645
 EOF
-
-sleep 1
 
 mv /tmp/file.txt /etc/enigma2/settings
 sleep 1
