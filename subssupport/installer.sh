@@ -1,8 +1,5 @@
 #!/bin/sh
-##setup command=wget -q "--no-check-certificate" https://github.com/popking159/ssupport/raw/main/subssupport-install.sh -O - | /bin/sh
-######### Only These two lines to edit with new version ######
-#version='1.7.0.26'
-#description='add Indexsubtitle and Moviesubtitles providers \n add another provider for yify subtitles "Subsyts" \n more adjustment for fixed background'
+
 ##############################################################
 echo ''
 echo '************************************************************'
@@ -10,7 +7,6 @@ echo "**                       STARTED                          **"
 echo '************************************************************'
 echo "**                  Uploaded by: MNASR                    **"
 echo "************************************************************"
-echo "**                 SubsSupport v1.7 r26                   **"
 echo "************************************************************"
 echo "************************************************************"
 sleep 3s
@@ -36,10 +32,6 @@ echo "Installing SubsSupport..."
 tar -xzf /var/volatile/tmp/SubsSupportcore.tar.gz -C /
 rm -rf /var/volatile/tmp/SubsSupportcore.tar.gz > /dev/null 2>&1
 sleep 2s
-if [ -d /usr/lib/enigma2/python/Plugins/SystemPlugins/NewVirtualKeyBoard ]; then
-wget -O  /var/volatile/tmp/subtitles.py https://raw.githubusercontent.com/popking159/ssupport/refs/heads/main/subtitles.py
-mv /var/volatile/tmp/subtitles.py /usr/lib/enigma2/python/Plugins/Extensions/SubsSupport/subtitles.py
-fi
 sync
 echo "#########################################################"
 echo "#########################################################"
