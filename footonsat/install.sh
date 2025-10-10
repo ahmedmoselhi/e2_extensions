@@ -2,31 +2,60 @@
 
 #wget -q "--no-check-certificate" https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/install.sh -O - | /bin/sh
 VERSION=3.0
-PLUGIN_PATH='/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat'
-DB_PATH='/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat/db'
-TMP_DB='/tmp/footonsat.db'
+PLUGIN_PATH="/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat"
+DB_FILE="$PLUGIN_PATH/db/footonsat.db"
+ASSETS_PATH="$PLUGIN_PATH/assets"
+TMP_DB="/tmp/footonsat.db"
+TMP_ASSETS="/tmp/assets"
 
 if [ -f /etc/apt/apt.conf ] ; then
-    STATUS='/var/lib/dpkg/status'
-    OS='DreamOS'
+	STATUS='/var/lib/dpkg/status'
+	OS='DreamOS'
 elif [ -f /etc/opkg/opkg.conf ] ; then
-   STATUS='/var/lib/opkg/status'
-   OS='Opensource'
+	STATUS='/var/lib/opkg/status'
+	OS='Opensource'
+fi
+
+# Find the highest python3.xx version in /usr/bin
+PYTHON_BIN=$(ls /usr/bin/python3.*[0-9] 2>/dev/null | sort -V | tail -n 1)
+if [ -n "$PYTHON_BIN" ]; then
+    PYTHON_VERSION=$(basename "$PYTHON_BIN")
+    # Check if /usr/bin/python3 symlink exists
+    if [ ! -L /usr/bin/python3 ]; then
+        echo "Creating symlink: /usr/bin/python3 -> $PYTHON_BIN"
+        sudo ln -sf "$PYTHON_BIN" /usr/bin/python3
+    else
+        echo "/usr/bin/python3 symlink already exists"
+    fi
+	echo ""
+    # Check if /usr/bin/python symlink exists
+    if [ ! -L /usr/bin/python ]; then
+        echo "Creating symlink: /usr/bin/python -> $PYTHON_BIN"
+        sudo ln -sf "$PYTHON_BIN" /usr/bin/python
+    else
+        echo "/usr/bin/python symlink already exists"
+    fi
+	echo ""
 fi
 
 if [ -d $PLUGIN_PATH ]; then
 
-    if [ -f '/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat/db/footonsat.db' ]; then
-        echo "Keep old db...."
-        cp -a /usr/lib/enigma2/python/Plugins/Extensions/FootOnSat/db/footonsat.db /tmp
-    fi
-
-    echo "Remove old version."
-    if [ $OS = "Opensource" ]; then
-        opkg remove enigma2-plugin-extensions-footonsat
-    else
-       apt-get purge --auto-remove enigma2-plugin-extensions-footonsat
-    fi
+	if [ -f "$DB_FILE" ]; then
+		echo "Backup old db..."
+		cp -a "$DB_FILE" "$TMP_DB" >/dev/null 2>&1
+	fi
+	echo ""
+	echo "Backup current style ..."
+	mkdir -p "$TMP_ASSETS/compet" >/dev/null 2>&1
+	cp -a "$ASSETS_PATH/compet/icons" "$TMP_ASSETS/compet" >/dev/null 2>&1
+	cp -a "$ASSETS_PATH/icon" "$TMP_ASSETS" >/dev/null 2>&1
+	cp -a "$ASSETS_PATH/skin" "$TMP_ASSETS" >/dev/null 2>&1
+#    echo "Remove old version."
+#    if [ $OS = "Opensource" ]; then
+#        opkg remove enigma2-plugin-extensions-footonsat
+#    else
+#       apt-get purge --auto-remove enigma2-plugin-extensions-footonsat
+#    fi
 
 fi
 
@@ -35,11 +64,19 @@ if python --version 2>&1 | grep -q '^Python 3\.'; then
    PYTHON='PY3'
    SQLITE3='python3-sqlite3'
    PYSIX='python3-six'
+   SOUP4='python3-beautifulsoup4'
+   DIFFLIB='python3-difflib'
+   THREADING='python3-threading'
+   PLILOW='python3-pillow'
 else
    echo "You have Python2 image"
    PYTHON='PY2'
    SQLITE3='python-sqlite3'
    PYSIX='python-six'
+   SOUP4='python-beautifulsoup4'
+   DIFFLIB='python-difflib'
+   THREADING='python-threading'
+   PLILOW='python-pillow'
 fi
 
 if grep -q $SQLITE3 $STATUS; then
@@ -54,7 +91,24 @@ if grep -q 'alsa-utils-aplay' $STATUS; then
     aplay='Installed'
 fi
 
-if [ $sqlite = "Installed" -a $six = "Installed" -a $aplay = "Installed" ]; then
+if grep -q $SOUP4 $STATUS; then
+    beautifulsoup4='Installed'
+fi
+
+if grep -q $DIFFLIB $STATUS; then
+    difflib='Installed'
+fi
+
+if grep -q $THREADING $STATUS; then
+    threading='Installed'
+fi
+
+if grep -q $PLILOW $STATUS; then
+    pillow='Installed'
+fi
+
+if [ $sqlite = "Installed" -a $six = "Installed" -a $aplay = "Installed" -a $beautifulsoup4 = "Installed" -a \
+     $difflib = "Installed" -a $threading = "Installed" -a $pillow = "Installed" ]; then
      echo ""
 else
 
@@ -70,10 +124,13 @@ else
         opkg install alsa-utils-aplay
         echo "========================================================================"
         echo "========================================================================"
-        echo " Downloading $SQLITE3 , $PYSIX ......"
+        echo " Downloading $SQLITE3 , $PYSIX , $SOUP4 , $DIFFLIB , $THREADING, $PLILOW  ......"
         opkg install $SQLITE3
-        echo "========================================================================"
         opkg install $PYSIX
+        opkg install $SOUP4
+        opkg install $DIFFLIB
+        opkg install $THREADING
+        opkg install $PLILOW
         echo "========================================================================"
     else
         echo "=========================================================================="
@@ -87,10 +144,13 @@ else
         apt-get install alsa-utils-aplay -y
         echo "========================================================================"
         echo "========================================================================"
-        echo " Downloading $SQLITE3 , $PYSIX ......"
+        echo " Downloading $SQLITE3 , $PYSIX , $SOUP4 , $DIFFLIB , $THREADING, $PLILOW ......"
         apt-get install $SQLITE3 -y
-        echo "========================================================================"
         apt-get install $PYSIX -y
+        apt-get install $SOUP4 -y
+        apt-get install $DIFFLIB -y
+        apt-get install $THREADING -y
+        apt-get install $PLILOW -y
         echo "========================================================================"
     fi
 
@@ -123,16 +183,78 @@ else
 	echo "#########################################################"
     exit 1
 fi
+
+if grep -q $SOUP4 $STATUS; then
+	echo ""
+else
+	echo "#########################################################"
+	echo "#       $SOUP4 Not found in feed                        #"
+	echo "#########################################################"
+    exit 1
+fi
+
+if grep -q $DIFFLIB $STATUS; then
+	echo ""
+else
+	echo "#########################################################"
+	echo "#       $DIFFLIB Not found in feed                        #"
+	echo "#########################################################"
+    exit 1
+fi
+
+if grep -q $THREADING $STATUS; then
+	echo ""
+else
+	echo "#########################################################"
+	echo "#       $THREADING Not found in feed                        #"
+	echo "#########################################################"
+    exit 1
+fi
+
+if grep -q $PLILOW $STATUS; then
+	echo ""
+else
+	echo "#########################################################"
+	echo "#       $PLILOW Not found in feed                        #"
+	echo "#########################################################"
+    exit 1
+fi
+
 echo " ** Download and install FootOnsat ** "
 cd /tmp
 set -e
 rm -rf *main* >/dev/null 2>&1
 rm -rf *FootOnsat* >/dev/null 2>&1
 wget "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz"
-tar -xzf main.tar.gz
-cp -r FootOnsat-main/usr /
+if [ -f "/tmp/main.tar.gz" ]; then
+	echo "remove old version"
+	echo ""
+	rm -rf $PLUGIN_PATH >/dev/null 2>&1
+	echo "Send new version"
+	echo ""
+	tar -xzf main.tar.gz
+	cp -r FootOnsat-main/usr / >/dev/null 2>&1
+fi
+if [ -d $PLUGIN_PATH ]; then
+	if [ -f "$TMP_DB" ]; then
+			echo ""
+			echo "Restore old db ..."
+			cp -a "$TMP_DB" "$DB_FILE" >/dev/null 2>&1
+	fi
+	echo ""
+	if [ -d "$TMP_ASSETS" ]; then
+			echo "Restore current style ..."
+			cp -a "$TMP_ASSETS" "$PLUGIN_PATH" >/dev/null 2>&1
+	fi
+	echo ""
+fi
+echo "clean tmp ..."
+echo ""
 rm -rf *FootOnsat* >/dev/null 2>&1
 rm -rf *main* >/dev/null 2>&1
+rm -rf *assets* >/dev/null 2>&1
+rm -rf *TMP_DB* >/dev/null 2>&1
+cd ..
 echo
 echo
 echo ""
