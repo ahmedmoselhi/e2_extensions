@@ -17,7 +17,9 @@ elif [ -f /etc/opkg/opkg.conf ] ; then
 fi
 
 # Find the highest python3.xx version in /usr/bin
-PYTHON_BIN=$(ls /usr/bin/python3.*[0-9] 2>/dev/null | sort -V | tail -n 1)
+PYTHON_BIN=$(ls /usr/bin/python3.*[0-9] 2>/dev/null | \
+    sed 's/[^0-9]*\([0-9]\+\)$/\1/' | sort -n | tail -n 1 | \
+    xargs -I{} ls /usr/bin/python3.{} 2>/dev/null | head -n 1)
 if [ -n "$PYTHON_BIN" ]; then
     PYTHON_VERSION=$(basename "$PYTHON_BIN")
     # Check if /usr/bin/python3 symlink exists
@@ -172,7 +174,7 @@ else
 	echo "#########################################################"
 	echo "#       $SQLITE3 Not found in feed                      #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 if grep -q $PYSIX $STATUS; then
@@ -181,7 +183,7 @@ else
 	echo "#########################################################"
 	echo "#       $PYSIX Not found in feed                        #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 if grep -q $SOUP4 $STATUS; then
@@ -190,7 +192,7 @@ else
 	echo "#########################################################"
 	echo "#       $SOUP4 Not found in feed                        #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 if grep -q $DIFFLIB $STATUS; then
@@ -199,7 +201,7 @@ else
 	echo "#########################################################"
 	echo "#       $DIFFLIB Not found in feed                        #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 if grep -q $THREADING $STATUS; then
@@ -208,7 +210,7 @@ else
 	echo "#########################################################"
 	echo "#       $THREADING Not found in feed                        #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 if grep -q $PLILOW $STATUS; then
@@ -217,7 +219,7 @@ else
 	echo "#########################################################"
 	echo "#       $PLILOW Not found in feed                        #"
 	echo "#########################################################"
-    exit 1
+    #exit 1
 fi
 
 echo " ** Download and install FootOnsat ** "
