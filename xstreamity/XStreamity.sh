@@ -8,12 +8,12 @@ MY_DEB="enigma2-plugin-extensions-xstreamity.deb"
 MY_URL="https://gitlab.com/hmeng80/extensions/-/raw/main/xstreamity"
 
 if which dpkg > /dev/null 2>&1; then
-    apt-get purge --auto-remove -y enigma2-plugin-extensions-XStreamity &>/dev/null
-    dpkg --purge --force-all enigma2-plugin-extensions-XStreamity &>/dev/null
-    dpkg --remove --force-depends enigma2-plugin-extensions-XStreamity &>/dev/null
+    apt-get purge --auto-remove -y enigma2-plugin-extensions-xstreamity &>/dev/null
+    dpkg --purge --force-all enigma2-plugin-extensions-xstreamity &>/dev/null
+    dpkg --remove --force-depends enigma2-plugin-extensions-xstreamity &>/dev/null
 
 else
-    opkg remove enigma2-plugin-extensions-XStreamity
+    opkg remove enigma2-plugin-extensions-xstreamity
 fi
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/XStreamity
 
