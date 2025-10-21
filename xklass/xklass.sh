@@ -3,7 +3,7 @@
 ##########################################
 TEMPATH=/tmp
 OPKGINSTALL="opkg install --force-reinstall"
-MY_IPK="enigma2-plugin-extensions-xklass.ipk"
+MY_IPK="xklass.ipk"
 MY_DEB="enigma2-plugin-extensions-xklass.deb"
 MY_URL="https://gitlab.com/hmeng80/extensions/-/raw/main/xklass"
 
