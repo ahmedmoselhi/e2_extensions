@@ -3,8 +3,8 @@
 ##########################################
 TEMPATH=/tmp
 OPKGINSTALL="opkg install --force-reinstall"
-MY_IPK=" xstreamity.ipk"
-MY_DEB=" xstreamity.deb"
+MY_IPK="xstreamity.ipk"
+MY_DEB="xstreamity.deb"
 MY_URL="https://gitlab.com/hmeng80/extensions/-/raw/main/xstreamity"
 
 if which dpkg > /dev/null 2>&1; then
