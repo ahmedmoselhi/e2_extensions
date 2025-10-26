@@ -1,7 +1,7 @@
 #!/bin/sh
 
 #wget -q "--no-check-certificate" https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/install.sh -O - | /bin/sh
-VERSION=3.4
+VERSION=3.5
 PLUGIN_PATH="/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat"
 DB_FILE="$PLUGIN_PATH/db/footonsat.db"
 ASSETS_PATH="$PLUGIN_PATH/assets"
@@ -278,7 +278,7 @@ echo ""
 echo "#########################################################"
 echo "#          FootOnsat INSTALLED SUCCESSFULLY             #"
 echo "#              BY ZIKO  & Redouane & Raed               #"
-echo "#                      VERSION=3.4                      #"
+echo "#                      VERSION=3.5                      #"
 echo "#########################################################"
 echo "#                Restart Enigma2 GUI                    #"
 echo "#########################################################"
