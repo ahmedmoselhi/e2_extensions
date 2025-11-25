@@ -1,79 +1,188 @@
-#!/bin/sh
+#!/bin/bash
+## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/Belfagor2005/WiFi-Manager/main/installer.sh -O - | /bin/sh
 
-# Configuration
-#########################################
-plugin="wifimanager"
-git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/wifimanager"
-version=$(wget $git_url/version -qO- | awk 'NR==1')
-plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager"
-package="enigma2-plugin-extensions-$plugin"
-targz_file="$plugin.tar.gz"
-url="$git_url/$targz_file"
-temp_dir="/tmp"
+version='1.1'
+changelog='\nInitial release'
 
-# Determine package manager
-#########################################
-if command -v dpkg &> /dev/null; then
-package_manager="apt"
-status_file="/var/lib/dpkg/status"
-uninstall_command="apt-get purge --auto-remove -y"
+TMPPATH=/tmp/WiFiManager-install
+FILEPATH=/tmp/WiFiManager-main.tar.gz
+
+echo "Starting WiFiManager installation..."
+
+# Determine plugin path based on architecture
+if [ ! -d /usr/lib64 ]; then
+    PLUGINPATH=/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager
 else
-package_manager="opkg"
-status_file="/var/lib/opkg/status"
-uninstall_command="opkg remove --force-depends"
+    PLUGINPATH=/usr/lib64/enigma2/python/Plugins/Extensions/WiFiManager
 fi
 
-#check and_remove package old version
-#########################################
-check_and_remove_package() {
-if [ -d $plugin_path ]; then
-echo "> removing package old version please wait..."
-sleep 3 
-rm -rf $plugin_path > /dev/null 2>&1
-
-if grep -q "$package" "$status_file"; then
-echo "> Removing existing $package package, please wait..."
-$uninstall_command $package > /dev/null 2>&1
-fi
-echo "*******************************************"
-echo "*             Removed Finished            *"
-echo "*            Uploaded By Haitham          *"
-echo "*******************************************"
-sleep 3
-exit 1
-else
-echo " " 
-fi  }
-check_and_remove_package
-
-#download & install package
-#########################################
-download_and_install_package() {
-echo "> Downloading $plugin-$version package  please wait ..."
-sleep 3
-wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
-tar -xzf $temp_dir/$targz_file -C / > /dev/null 2>&1
-extract=$?
-rm -rf $temp_dir/$targz_file >/dev/null 2>&1
-
-if [ $extract -eq 0 ]; then
-  echo "> $plugin-$version package installed successfully"
-  sleep 3
-  echo ""
-else
-  echo "> $plugin-$version package download failed"
-  sleep 3
-fi  }
-download_and_install_package
-
-# Remove unnecessary files and folders
-#########################################
-print_message() {
-echo "> [$(date +'%Y-%m-%d')] $1"
-}
+# Cleanup function
 cleanup() {
-[ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
-rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
-print_message "> Uploaded By Haitham "
+    echo "🧹 Cleaning up temporary files..."
+    [ -d "$TMPPATH" ] && rm -rf "$TMPPATH"
+    [ -f "$FILEPATH" ] && rm -f "$FILEPATH"
+    [ -d "/tmp/WiFi-Manager-main" ] && rm -rf "/tmp/WiFi-Manager-main"
 }
+
+# Detect OS type
+detect_os() {
+    if [ -f /var/lib/dpkg/status ]; then
+        OSTYPE="DreamOs"
+        STATUS="/var/lib/dpkg/status"
+    elif [ -f /etc/opkg/opkg.conf ] || [ -f /var/lib/opkg/status ]; then
+        OSTYPE="OE"
+        STATUS="/var/lib/opkg/status"
+    else
+        OSTYPE="Unknown"
+        STATUS=""
+    fi
+    echo "🔍 Detected OS type: $OSTYPE"
+}
+
+detect_os
+
+# Cleanup before starting
 cleanup
+mkdir -p "$TMPPATH"
+
+# Install wget if missing
+if ! command -v wget >/dev/null 2>&1; then
+    echo "📥 Installing wget..."
+    case "$OSTYPE" in
+        "DreamOs")
+            apt-get update && apt-get install -y wget || { echo "❌ Failed to install wget"; exit 1; }
+            ;;
+        "OE")
+            opkg update && opkg install wget || { echo "❌ Failed to install wget"; exit 1; }
+            ;;
+        *)
+            echo "❌ Unsupported OS type. Cannot install wget."
+            exit 1
+            ;;
+    esac
+fi
+
+# Detect Python version
+if python --version 2>&1 | grep -q '^Python 3\.'; then
+    echo "🐍 Python3 image detected"
+    PYTHON="PY3"
+    Packagerequests="python3-requests"
+else
+    echo "🐍 Python2 image detected"
+    PYTHON="PY2"
+    Packagerequests="python-requests"
+fi
+
+# Install required packages
+install_pkg() {
+    local pkg=$1
+    if [ -z "$STATUS" ] || ! grep -qs "Package: $pkg" "$STATUS" 2>/dev/null; then
+        echo "📦 Installing $pkg..."
+        case "$OSTYPE" in
+            "DreamOs")
+                apt-get update && apt-get install -y "$pkg" || { echo "⚠️ Could not install $pkg, continuing anyway..."; }
+                ;;
+            "OE")
+                opkg update && opkg install "$pkg" || { echo "⚠️ Could not install $pkg, continuing anyway..."; }
+                ;;
+            *)
+                echo "⚠️ Cannot install $pkg on unknown OS type, continuing..."
+                ;;
+        esac
+    else
+        echo "✅ $pkg already installed"
+    fi
+}
+
+# Install Python dependencies
+install_pkg "$Packagerequests"
+
+# Download and extract
+echo "⬇️ Downloading WiFiManager..."
+wget --no-check-certificate 'https://github.com/Belfagor2005/WiFi-Manager/archive/refs/heads/main.tar.gz' -O "$FILEPATH"
+if [ $? -ne 0 ]; then
+    echo "❌ Failed to download WiFiManager package!"
+    cleanup
+    exit 1
+fi
+
+echo "📦 Extracting package..."
+tar -xzf "$FILEPATH" -C "$TMPPATH"
+if [ $? -ne 0 ]; then
+    echo "❌ Failed to extract WiFiManager package!"
+    cleanup
+    exit 1
+fi
+
+# Install plugin files
+echo "🔧 Installing plugin files..."
+mkdir -p "$PLUGINPATH"
+
+# Find the correct directory in the extracted structure
+if [ -d "$TMPPATH/WiFi-Manager-main/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager" ]; then
+    cp -r "$TMPPATH/WiFi-Manager-main/usr/lib/enigma2/python/Plugins/Extensions/WiFiManager"/* "$PLUGINPATH/" 2>/dev/null
+    echo "✅ Copied from standard plugin directory"
+elif [ -d "$TMPPATH/WiFi-Manager-main/usr/lib64/enigma2/python/Plugins/Extensions/WiFiManager" ]; then
+    cp -r "$TMPPATH/WiFi-Manager-main/usr/lib64/enigma2/python/Plugins/Extensions/WiFiManager"/* "$PLUGINPATH/" 2>/dev/null
+    echo "✅ Copied from lib64 plugin directory"
+elif [ -d "$TMPPATH/WiFi-Manager-main/usr" ]; then
+    # Copy entire usr tree
+    cp -r "$TMPPATH/WiFi-Manager-main/usr"/* /usr/ 2>/dev/null
+    echo "✅ Copied entire usr structure"
+else
+    echo "❌ Could not find plugin files in extracted archive"
+    echo "📋 Available directories in tmp:"
+    find "$TMPPATH" -type d | head -10
+    cleanup
+    exit 1
+fi
+
+sync
+
+# Verify installation
+echo "🔍 Verifying installation..."
+if [ -d "$PLUGINPATH" ] && [ -n "$(ls -A "$PLUGINPATH" 2>/dev/null)" ]; then
+    echo "✅ Plugin directory found and not empty: $PLUGINPATH"
+    echo "📁 Contents:"
+    ls -la "$PLUGINPATH/" | head -10
+else
+    echo "❌ Plugin installation failed or directory is empty!"
+    cleanup
+    exit 1
+fi
+
+# Cleanup
+cleanup
+sync
+
+# System info
+FILE="/etc/image-version"
+box_type=$(head -n 1 /etc/hostname 2>/dev/null || echo "Unknown")
+distro_value=$(grep '^distro=' "$FILE" 2>/dev/null | awk -F '=' '{print $2}')
+distro_version=$(grep '^version=' "$FILE" 2>/dev/null | awk -F '=' '{print $2}')
+python_vers=$(python --version 2>&1)
+
+cat <<EOF
+
+#########################################################
+#       WiFiManager $version INSTALLED SUCCESSFULLY     #
+#                developed by LULULLA                   #
+#               https://corvoboys.org                   #
+#########################################################
+
+^^^^^^^^^^Debug information:
+BOX MODEL: $box_type
+OS SYSTEM: $OSTYPE
+PYTHON: $python_vers
+IMAGE NAME: ${distro_value:-Unknown}
+IMAGE VERSION: ${distro_version:-Unknown}
+EOF
+
+sleep 2
+
+# Restart Enigma2
+echo ">>>>        PLEASE RESTARTING ENIGMA2     <<<<"
+
+exit 0
+
+
