@@ -138,16 +138,9 @@ echo "> Setup done..., Please wait enigma2 restarting..."
 sleep 1
 echo "> Uploaded By Haitham "
 
-# Restart Enigma2 service or kill enigma2 based on the system
-if [ -f /etc/apt/apt.conf ]; then
-    sleep 2
-    systemctl restart enigma2
-else
-    sleep 2
-    killall -9 enigma2
-fi
-else
-echo "> $plugin-$version package installation failed"
-sleep 3
-fi
-    
+# Restart Enigma2
+echo ">>>>        PLEASE RESTARTING ENIGMA2     <<<<"
+
+exit 0
+
+
