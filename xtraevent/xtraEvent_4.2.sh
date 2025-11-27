@@ -142,5 +142,3 @@ echo "> Uploaded By Haitham "
 echo ">>>>        PLEASE RESTARTING ENIGMA2     <<<<"
 
 exit 0
-
-
