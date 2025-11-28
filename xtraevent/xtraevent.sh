@@ -3,7 +3,7 @@
 # Configuration
 #########################################
 plugin="xtraevent"
-git_url="https://gitlab.com/eliesat/extensions/-/raw/main/xtraevent/new/"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/xtraevent/"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/xtraEvent"
 package="enigma2-plugin-extensions-$plugin"
@@ -39,7 +39,7 @@ $uninstall_command $package > /dev/null 2>&1
 fi
 echo "*******************************************"
 echo "*             Removed Finished            *"
-echo "*            Uploaded By Eliesat          *"
+echo "*            Uploaded By Haitham          *"
 echo "*******************************************"
 sleep 3
 exit 1
@@ -101,6 +101,6 @@ echo "> [$(date +'%Y-%m-%d')] $1"
 cleanup() {
 [ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
 rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
-print_message "> Uploaded By ElieSat"
+print_message "> Uploaded By Haitham "
 }
 cleanup
