@@ -3,17 +3,17 @@
 ##########################################
 TEMPATH=/tmp
 OPKGINSTALL="opkg install --force-reinstall"
-MY_IPK="enigma2-plugin-extensions-Disk_and_CPU_Temperature_all.ipk"
-MY_DEB="enigma2-plugin-extensions-Disk_and_CPU_Temperature_all.deb"
+MY_IPK="diskandcputemperature.ipk"
+MY_DEB="diskandcputemperature.deb"
 MY_URL="https://gitlab.com/hmeng80/extensions/-/raw/main/DiskCpuTemp"
 
 if which dpkg > /dev/null 2>&1; then
-    apt-get purge --auto-remove -y enigma2-plugin-extensions-Disk_and_CPU_Temperature &>/dev/null
-    dpkg --purge --force-all enigma2-plugin-extensions-Disk_and_CPU_Temperature &>/dev/null
-    dpkg --remove --force-depends enigma2-plugin-extensions-Disk_and_CPU_Temperature &>/dev/null
+    apt-get purge --auto-remove -y enigma2-plugin-extensions-diskandcputemperature &>/dev/null
+    dpkg --purge --force-all enigma2-plugin-extensions-diskandcputemperature &>/dev/null
+    dpkg --remove --force-depends enigma2-plugin-extensions-diskandcputemperature &>/dev/null
 
 else
-    opkg remove enigma2-plugin-extensions-Disk_and_CPU_Temperature
+    opkg remove enigma2-plugin-extensions-diskandcputemperature
 fi
 rm -rf /usr/lib/enigma2/python/Plugins/SystemPlugins/DiskCpuTemp
 
@@ -60,7 +60,7 @@ rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev
 cleanup
 
 
-echo ">>>>         RESTARTING ENIGMA2     <<<<"
+echo ">>>>        PLEASE RESTARTING ENIGMA2     <<<<"
 
 exit 0
 
