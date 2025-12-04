@@ -2,7 +2,7 @@
 
 # Configuration
 #########################################
-plugin="e2bisskeyseditore"
+plugin="E2BissKeyEditor"
 git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/E2BissKeysEditor/"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/E2BissKeyEditor"
@@ -48,31 +48,6 @@ echo " "
 fi  }
 check_and_remove_package
 
-#check & install dependencies
-#########################################
-check_and_install_dependencies() {
-# Determine package manager
-if command -v dpkg &> /dev/null; then
-    install_command="apt-get install"
-else
-    install_command="opkg install"
-fi
-#check python version
-python=$(python -c"from sys import version_info; print(version_info[0])")
-sleep 1;
-case $python in
-3)
-$install_command python3-pillow python3-requests> /dev/null 2>&1
-;;
-*)
-echo "> your image python version: $python is not supported"
-sleep 3
-exit 1
-;;
-esac
-}
-check_and_install_dependencies
-
 #download & install package
 #########################################
 download_and_install_package() {
@@ -104,3 +79,4 @@ rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev
 print_message "> Uploaded By Haitham "
 }
 cleanup
+    
