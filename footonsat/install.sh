@@ -5,8 +5,20 @@ VERSION=5.7
 PLUGIN_PATH="/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat"
 DB_FILE="$PLUGIN_PATH/db/footonsat.db"
 ASSETS_PATH="$PLUGIN_PATH/assets"
+IGNORE_PATH="$PLUGIN_PATH/ignore"
 TMP_DB="/tmp/footonsat.db"
 TMP_ASSETS="/tmp/assets"
+
+E2Settings='/etc/enigma2/settings'
+SETTING_NAME="config.plugins.FootOnSat.icons"
+CURRENT_VALUE=$(
+    grep "^$SETTING_NAME=" "$E2Settings" \
+    | awk -F '=' '{print $2}' \
+    | tr -d '\n\r' \
+    | sed 's#s/##'
+)
+
+[ -z "$CURRENT_VALUE" ] && CURRENT_VALUE="icons_default"
 
 if [ -f /etc/apt/apt.conf ] ; then
 	STATUS='/var/lib/dpkg/status'
@@ -14,6 +26,25 @@ if [ -f /etc/apt/apt.conf ] ; then
 elif [ -f /etc/opkg/opkg.conf ] ; then
 	STATUS='/var/lib/opkg/status'
 	OS='Opensource'
+fi
+
+ARCH=$(uname -m)
+
+if echo "$ARCH" | grep -qi 'armv7l'; then
+	echo ':Your Device IS ARM processor ...'
+	DEVICE="arm"
+elif echo "$ARCH" | grep -qi 'aarch64'; then
+	echo ':Your Device IS AARCH64 processor ...'
+	DEVICE="arm64"
+elif echo "$ARCH" | grep -qi 'mips'; then
+	echo ':Your Device IS MIPS processor ...'
+	DEVICE="mips"
+elif echo "$ARCH" | grep -qi 'sh4'; then
+	echo ':Your Device IS SH4 processor ...'
+	DEVICE="sh4"
+else
+	echo 'Unknown Device'
+	DEVICE="unknown"
 fi
 
 # Find the highest python3.xx version in /usr/bin
@@ -43,15 +74,17 @@ fi
 if [ -d $PLUGIN_PATH ]; then
 
 	if [ -f "$DB_FILE" ]; then
+		echo ""
 		echo "Backup old db..."
 		cp -a "$DB_FILE" "$TMP_DB" >/dev/null 2>&1
 	fi
 	echo ""
-	echo "Backup current style ..."
-	mkdir -p "$TMP_ASSETS/compet" >/dev/null 2>&1
-	cp -a "$ASSETS_PATH/compet/icons" "$TMP_ASSETS/compet" >/dev/null 2>&1
-	cp -a "$ASSETS_PATH/icon" "$TMP_ASSETS" >/dev/null 2>&1
-	cp -a "$ASSETS_PATH/skin" "$TMP_ASSETS" >/dev/null 2>&1
+#	echo "Backup current style ..."
+#	mkdir -p "$TMP_ASSETS/compet" >/dev/null 2>&1
+#	mkdir -p "$TMP_ASSETS/skin" >/dev/null 2>&1
+#	cp -a "$ASSETS_PATH/compet/icons" "$TMP_ASSETS/compet" >/dev/null 2>&1
+#	cp -a "$ASSETS_PATH/skin" "$TMP_ASSETS" >/dev/null 2>&1
+#	cp -a "$ASSETS_PATH/icon" "$TMP_ASSETS" >/dev/null 2>&1
 #    echo "Remove old version."
 #    if [ "$OS" = "Opensource" ]; then
 #        opkg remove enigma2-plugin-extensions-footonsat
@@ -60,7 +93,7 @@ if [ -d $PLUGIN_PATH ]; then
 #    fi
 
 fi
-
+echo ""
 if python --version 2>&1 | grep -q '^Python 3\.'; then
    echo "You have Python3 image"
    PYTHON='PY3'
@@ -129,7 +162,7 @@ else
         opkg update
         echo "========================================================================"
         echo " Downloading alsa-utils-aplay ......"
-		opkg install ffmpeg
+        opkg install ffmpeg
         opkg install alsa-utils-aplay
         echo "========================================================================"
         echo "========================================================================"
@@ -140,7 +173,7 @@ else
         opkg install $DIFFLIB
         opkg install $THREADING
         opkg install $PLI
-		opkg install $REQUESTES
+        opkg install $REQUESTES
         echo "========================================================================"
     else
         echo "=========================================================================="
@@ -151,7 +184,7 @@ else
         apt-get update
         echo "========================================================================"
         echo " Downloading alsa-utils-aplay ......"
-		apt-get install ffmpeg -y
+        apt-get install ffmpeg -y
         apt-get install alsa-utils-aplay -y
         echo "========================================================================"
         echo "========================================================================"
@@ -162,9 +195,21 @@ else
         apt-get install $DIFFLIB -y
         apt-get install $THREADING -y
         apt-get install $PLI -y
-		apt-get install $REQUESTES -y
+        apt-get install $REQUESTES -y
         echo "========================================================================"
     fi
+fi
+
+if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
+	if [ "$DEVICE" = "arm64" ]; then
+		cd /tmp
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/arm64/alsa-utils-aplay.deb"
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/arm64/alsa-utils-amixer.deb"
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/arm64/alsa-utils-arecord.deb"
+		dpkg -i --force-overwrite *.deb
+		apt-get install -f -y
+		cd ..
+	fi
 fi
 
 if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
@@ -175,7 +220,7 @@ if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
 fi
 
 if grep -q "$SQLITE3" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $SQLITE3 Not found in feed                      #"
@@ -184,7 +229,7 @@ else
 fi
 
 if grep -q "$PYSIX" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $PYSIX Not found in feed                        #"
@@ -193,7 +238,7 @@ else
 fi
 
 if grep -q "$SOUP4" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $SOUP4 Not found in feed                        #"
@@ -202,7 +247,7 @@ else
 fi
 
 if grep -q "$DIFFLIB" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $DIFFLIB Not found in feed                      #"
@@ -211,7 +256,7 @@ else
 fi
 
 if grep -q "$THREADING" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $THREADING Not found in feed                    #"
@@ -220,7 +265,7 @@ else
 fi
 
 if grep -q "$PLI" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $PLI Not found in feed                          #"
@@ -229,7 +274,7 @@ else
 fi
 
 if grep -q "$REQUESTES" "$STATUS"; then
-	echo ""
+	: # Null command (do nothing, but satisfy the shell syntax)
 else
 	echo "#########################################################"
 	echo "#       $REQUESTES Not found in feed                    #"
@@ -238,11 +283,12 @@ else
 fi
 
 echo " ** Download and install FootOnsat ** "
+echo ""
 cd /tmp
 set -e
 rm -rf *main* >/dev/null 2>&1
 rm -rf *FootOnsat* >/dev/null 2>&1
-wget "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz"
+wget -q "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz"
 if [ -f "/tmp/main.tar.gz" ]; then
 	echo "remove old version"
 	echo ""
@@ -254,22 +300,42 @@ if [ -f "/tmp/main.tar.gz" ]; then
 fi
 if [ -d $PLUGIN_PATH ]; then
 	if [ -f "$TMP_DB" ]; then
-			echo ""
-			echo "Restore old db ..."
-			cp -a "$TMP_DB" "$DB_FILE" >/dev/null 2>&1
+		echo ""
+		echo "Restore old db ..."
+		cp -a "$TMP_DB" "$DB_FILE" >/dev/null 2>&1
 	fi
 	echo ""
-	if [ -d "$TMP_ASSETS" ]; then
-			echo "Restore current style ..."
-			cp -a "$TMP_ASSETS" "$PLUGIN_PATH" >/dev/null 2>&1
-	fi
+	echo "Restore current style is: $CURRENT_VALUE"
 	echo ""
+	FILE_NAME=""
+	case "$CURRENT_VALUE" in
+	    "icons_renkli")
+		  FILE_NAME="icons_renkli.tar.gz"
+		  ;;
+	    "icons_buwalla")
+		  FILE_NAME="icons_buwalla.tar.gz"
+		  ;;
+	    "icons_italia2012")
+		  FILE_NAME="icons_italia2012.tar.gz"
+		  ;;
+	    *)
+		  FILE_NAME="icons_default.tar.gz"
+		  ;;
+	esac
+	if [ -n "$FILE_NAME" ]; then
+	    cd /tmp/FootOnsat-main/Download/Style-Icons-Files
+	    tar -xzf "${FILE_NAME}" >/dev/null 2>&1
+	    cp -r assets "$PLUGIN_PATH" >/dev/null 2>&1
+	fi
 fi
+
 echo "clean tmp ..."
-echo ""
+cd /tmp
 rm -rf *FootOnsat* >/dev/null 2>&1
+rm -rf *footonsat* >/dev/null 2>&1
 rm -rf *main* >/dev/null 2>&1
-rm -rf *assets* >/dev/null 2>&1
+#rm -rf *assets* >/dev/null 2>&1
+#rm -rf *ui* >/dev/null 2>&1
 rm -rf *TMP_DB* >/dev/null 2>&1
 cd ..
 echo
