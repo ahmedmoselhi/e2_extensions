@@ -1,110 +1,71 @@
 #!/bin/bash
 
-# Version info - UPDATE THESE for each release
+# IPAudio Installer - Clean upgrade path
 version="8.10"
-description="Adjust Grid list and build in EPG fetcher"
 ipkurl="https://github.com/popking159/ipaudio/releases/download/IPAudio/enigma2-plugin-extensions-ipaudio_${version}_all.ipk"
 
 echo ""
 echo "IPAudio Installer v$version"
-echo "================================"
+echo "============================"
 
-# Check if running as root
+# Check root
 if [ "$EUID" -ne 0 ]; then
     echo "Error: Please run as root!"
     exit 1
 fi
 
-# Test download URL first
-echo "=== Testing download URL ==="
+# Test URL
+echo "=== Testing download ==="
 if ! wget --spider "$ipkurl" 2>/dev/null; then
-    echo "ERROR: IPK not found at $ipkurl"
-    echo "Check: https://github.com/popking159/ipaudio/releases"
+    echo "ERROR: IPK not found! Check GitHub releases"
     exit 1
 fi
 
-# CLEANUP FIRST - Remove ONLY IPAudio (preserve IPAudioPro)
-echo "=== Cleaning previous IPAudio installation ==="
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/IPAudio
-opkg remove enigma2-plugin-extensions-ipaudio --force-depends 2>/dev/null || true
+# CHECK & REMOVE PREVIOUS IPAudio ONLY
+echo "=== Checking for previous IPAudio ==="
+if opkg list-installed | grep -q "enigma2-plugin-extensions-ipaudio"; then
+    echo "Previous IPAudio found - removing..."
+    opkg remove enigma2-plugin-extensions-ipaudio --force-depends
+    rm -rf /usr/lib/enigma2/python/Plugins/Extensions/IPAudio
+    echo "✓ IPAudio removed"
+else
+    echo "No previous IPAudio - fresh install"
+fi
 
-# Backup user data
-echo "=== Backing up user data ==="
-backup_dir="/tmp/ipaudiobackup-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$backup_dir"
-if [ -d "/etc/enigma2/ipaudio" ]; then
+# Backup playlists ONLY if exist
+echo "=== Backing up playlists ==="
+if [ -d "/etc/enigma2/ipaudio" ] && [ "$(ls -A /etc/enigma2/ipaudio/*.json 2>/dev/null | wc -l)" -gt 0 ]; then
+    backup_dir="/tmp/ipaudiobackup-$(date +%Y%m%d-%H%M%S)"
     cp -r /etc/enigma2/ipaudio "$backup_dir/"
-    echo "Playlists backed up to $backup_dir"
+    echo "✓ Playlists backed up: $backup_dir"
 fi
 
-# Reset IPAudio config
-echo "=== Resetting IPAudio settings ==="
-settings_file="/etc/enigma2/settings"
-if [ -f "$settings_file" ]; then
-    cp "$settings_file" "${settings_file}.backup.$(date +%Y%m%d%H%M%S)"
-    sed -i '/^config.plugins.IPAudio/d' "$settings_file"
-    echo "Settings reset to defaults"
-fi
-
-# Install
+# Download & Install
 tmp_dir="/tmp/ipaudio-install"
 mkdir -p "$tmp_dir"
 cd "$tmp_dir" || exit 1
 
-echo "=== Downloading IPAudio v$version ==="
-wget -q --show-progress "$ipkurl" -O ipaudio.ipk
-if [ $? -ne 0 ]; then
-    echo "ERROR: Download failed!"
+echo "=== Downloading v$version ==="
+wget -q --show-progress "$ipkurl" -O ipaudio.ipk || { echo "Download failed!"; rm -rf "$tmp_dir"; exit 1; }
+
+echo "=== Installing ==="
+opkg install ./ipaudio.ipk
+
+if [ $? -eq 0 ]; then
+    echo ""
+    echo "🎉 IPAudio v$version INSTALLED SUCCESSFULLY!"
+    echo "====================================="
+    echo "- Plugin: /usr/lib/enigma2/python/Plugins/Extensions/IPAudio/"
+    echo "- Playlists: /etc/enigma2/ipaudio/"
+    echo ""
+    echo "🔄 PLEASE RESTARTING ENIGMA2 ..."
+    sleep 3
+    
+else
+    echo "❌ Installation FAILED!"
     rm -rf "$tmp_dir"
     exit 1
 fi
 
-echo "Download complete! ($(ls -lh ipaudio.ipk))"
-
-# Dependencies
-echo "=== Checking dependencies ==="
-if ! python3 -c "import PIL" 2>/dev/null; then
-    echo "Installing python3-pillow..."
-    opkg update >/dev/null 2>&1
-    opkg install python3-pillow
-fi
-
-# Install
-echo "=== Installing IPAudio v$version ==="
-if opkg list-installed | grep -q "enigma2-plugin-extensions-ipaudio"; then
-    echo "Upgrading IPAudio... (IPAudioPro preserved)"
-else
-    echo "Fresh install... (IPAudioPro preserved)"
-fi
-
-opkg install --force-reinstall ipaudio.ipk
-
-if [ $? -eq 0 ]; then
-    echo ""
-    echo "=================================="
-    echo "✓ Installation Successful!"
-    echo "=================================="
-    echo "IPAudio v$version ready!"
-    echo ""
-    echo "- IPAudio: CLEAN installed ✓"
-    echo "- IPAudioPro: PRESERVED ✓" 
-    echo "- Playlists: BACKED UP ✓"
-    echo ""
-    echo "======================================"
-    echo "Important: Please restart Enigma2"
-    echo "======================================"
-    echo ""
-    echo "Restart options:"
-    echo " 1. From GUI: Menu > Standby > Restart GUI"
-    echo " 2. Command: killall -9 enigma2"
-    echo ""
-else
-    echo "Installation failed!"
-    rm -rf "$TMP_DIR"
-    exit 1
-fi
-
-# Cleanup
-rm -rf "$TMP_DIR"
-echo "Done!"
+rm -rf "$tmp_dir"
 exit 0
