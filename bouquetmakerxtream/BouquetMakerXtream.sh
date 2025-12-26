@@ -1,59 +1,80 @@
 #!/bin/sh
 
-if [ -d /usr/lib/enigma2/python/Plugins/Extensions/BouquetMakerXtream ]; then
-echo "> removing package please wait..."
-sleep 3s 
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/BouquetMakerXtream >/dev/null 2>&1
-opkg remove enigma2-plugin-extensions-bouquetmakerxtream
-opkg remove enigma2-plugin-extensions-bouquet-makerxtream
+# Configuration
+#########################################
+plugin="bouquetmakerxtream"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/bouquetmakerxtream"
+version=$(wget $git_url/version -qO- | awk 'NR==1')
+plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/BouquetMakerXtream"
+package="enigma2-plugin-extensions-$plugin"
+targz_file="$plugin.tar.gz"
+url="$git_url/$targz_file"
+temp_dir="/tmp"
 
-echo ''
-echo '************************************************************'
-echo '**                      Removed Finished           **'                     
-echo '************************************************************'
-echo "**                 Uploaded by: Haitham                   **"
-echo "**  https://www.tunisia-sat.com/forums/threads/4398045/   **"
-echo "************************************************************"
-echo ''
-sleep 3s
-
+# Determine package manager
+#########################################
+if command -v dpkg &> /dev/null; then
+package_manager="apt"
+status_file="/var/lib/dpkg/status"
+uninstall_command="apt-get purge --auto-remove -y"
 else
+package_manager="opkg"
+status_file="/var/lib/opkg/status"
+uninstall_command="opkg remove --force-depends"
+fi
 
-#config
-plugin=bouquetmakerxtream
-version=1.12
-url=https://gitlab.com/hmeng80/extensions/-/raw/main/bouquetmakerxtream/bouquetmakerxtream_1.12.tar.gz
-package=/var/volatile/tmp/$plugin-$version.tar.gz
+#check and_remove package old version
+#########################################
+check_and_remove_package() {
+if [ -d $plugin_path ]; then
+echo "> removing package old version please wait..."
+sleep 3 
+rm -rf $plugin_path > /dev/null 2>&1
 
+if grep -q "$package" "$status_file"; then
+echo "> Removing existing $package package, please wait..."
+$uninstall_command $package > /dev/null 2>&1
+fi
+echo "*******************************************"
+echo "*             Removed Finished            *"
+echo "*            Uploaded By Haitham          *"
+echo "*******************************************"
+sleep 3
+exit 1
+else
+echo " " 
+fi  }
+check_and_remove_package
+
+#download & install package
+#########################################
+download_and_install_package() {
 echo "> Downloading $plugin-$version package  please wait ..."
-sleep 3s
-
-#remove unnecessary files and folders
-if [  -d "/CONTROL" ]; then
-rm -r  /CONTROL >/dev/null 2>&1
-fi
-rm -rf /control >/dev/null 2>&1
-rm -rf /postinst >/dev/null 2>&1
-rm -rf /preinst >/dev/null 2>&1
-rm -rf /prerm >/dev/null 2>&1
-rm -rf /postrm >/dev/null 2>&1
-rm -rf /tmp/*.ipk >/dev/null 2>&1
-rm -rf /tmp/*.tar.gz >/dev/null 2>&1
-
-wget -O $package --no-check-certificate $url
-tar -xzf $package -C /
+sleep 3
+wget --show-progress -qO $temp_dir/$targz_file --no-check-certificate $url
+tar -xzf $temp_dir/$targz_file -C / > /dev/null 2>&1
 extract=$?
-rm -rf $package >/dev/null 2>&1
+rm -rf $temp_dir/$targz_file >/dev/null 2>&1
 
-echo ''
-if [ $extract -eq 0 ]; then 
-echo "> $plugin-$version package installed successfully"
-echo "> Uploaded By Haitham "
-sleep 3s
+if [ $extract -eq 0 ]; then
+  echo "> $plugin-$version package installed successfully"
+  sleep 3
+  echo ""
 else
-echo "> $plugin-$version package installation failed"
-sleep 3s
-fi
+  echo "> $plugin-$version package download failed"
+  sleep 3
+fi  }
+download_and_install_package
 
-fi
-exit 0
+# Remove unnecessary files and folders
+#########################################
+print_message() {
+echo "> [$(date +'%Y-%m-%d')] $1"
+}
+cleanup() {
+[ -d "/CONTROL" ] && rm -rf /CONTROL >/dev/null 2>&1
+rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev/null 2>&1
+print_message "> Uploaded By Haitham "
+}
+cleanup
+    
