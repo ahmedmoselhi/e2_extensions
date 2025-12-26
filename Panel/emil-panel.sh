@@ -1,107 +1,71 @@
 #!/bin/bash
+#
+##setup command=wget https://github.com/emilnabil/download-plugins/raw/refs/heads/main/EmilPanel/emilpanel.sh -O - | /bin/sh
 
-## setup command:
-##   wget https://raw.githubusercontent.com/emilnabil/download-plugins/refs/heads/main/EmilPanelPro/emilpanelpro.sh -O - | /bin/sh
+TMPPATH="/tmp/EmilPanel"
 
-TMPPATH="/tmp/EmilPanelPro"
-PLUGIN_URL="https://github.com/emilnabil/download-plugins/raw/refs/heads/main/EmilPanelPro/dream"
-STATUS=""
-OSTYPE=""
-INSTALLER=""
-PYTHON_CMD=""
-PYTHON=""
-PACKAGE_SIX=""
-PACKAGE_REQUESTS=""
-PLUGIN_ARCHIVE="EmilPanelPro.tar.gz"
-
-# determine plugin path
-if [ -d "/usr/lib64" ]; then
-    PLUGINPATH="/usr/lib64/enigma2/python/Plugins/Extensions/EmilPanelPro"
-else
-    PLUGINPATH="/usr/lib/enigma2/python/Plugins/Extensions/EmilPanelPro"
-fi
-
-# detect package system
+# Detect system type and set plugin URL
 if [ -f /var/lib/dpkg/status ]; then
     STATUS="/var/lib/dpkg/status"
-    OSTYPE="DreamOs"
+    OSTYPE="DreamOS"
     INSTALLER="apt-get"
+    PLUGIN_URL="https://github.com/emilnabil/download-plugins/raw/refs/heads/main/EmilPanel/dreamos"
 elif [ -f /var/lib/opkg/status ]; then
     STATUS="/var/lib/opkg/status"
-    OSTYPE="Dream"
+    OSTYPE="OpenSource" 
     INSTALLER="opkg"
+    PLUGIN_URL="https://github.com/emilnabil/download-plugins/raw/refs/heads/main/EmilPanel/OpenSource"
 else
-    echo "✘ Unsupported package system."
+    echo "#########################################################"
+    echo "#      ✘ Unsupported package system.                  #"
+    echo "#########################################################"
     exit 1
 fi
 
-# detect python command
-if command -v python3 >/dev/null 2>&1; then
-    PYTHON_CMD="python3"
-elif command -v python >/dev/null 2>&1; then
-    PYTHON_CMD="python"
-elif command -v python2 >/dev/null 2>&1; then
-    PYTHON_CMD="python2"
+# Detect plugin path
+if [ -d /usr/lib64 ]; then
+    PLUGINPATH="/usr/lib64/enigma2/python/Plugins/Extensions/EmilPanel"
 else
-    echo "✘ Python is not installed."
-    exit 1
+    PLUGINPATH="/usr/lib/enigma2/python/Plugins/Extensions/EmilPanel"
 fi
 
-# detect python version
-if $PYTHON_CMD -c 'import sys; sys.exit(0) if sys.version_info[0] == 3 else sys.exit(1)'; then
-    echo "✔ Python 3 detected"
-    PYTHON="py3"
-    PACKAGE_SIX="python3-six"
-    PACKAGE_REQUESTS="python3-requests"
-else
-    echo "✔ Python 2 detected"
-    PYTHON="py2"
-    PACKAGE_SIX=""
-    PACKAGE_REQUESTS="python-requests"
-fi
+echo "#########################################################"
+echo "#           Detected System: $OSTYPE                   #"
+echo "#           Installer: $INSTALLER                      #"
+echo "#########################################################"
 
-# update and install dependencies
-echo "Installing dependencies..."
-$INSTALLER update -q >/dev/null 2>&1
-
-if [ -n "$PACKAGE_SIX" ] && ! grep -qs "Package: $PACKAGE_SIX" "$STATUS"; then
-    $INSTALLER install -y "$PACKAGE_SIX" >/dev/null 2>&1
-fi
-
-if ! grep -qs "Package: $PACKAGE_REQUESTS" "$STATUS"; then
-    $INSTALLER install -y "$PACKAGE_REQUESTS" >/dev/null 2>&1
-fi
-
-# prepare workspace
+echo "Cleaning previous installation..."
 rm -rf "$TMPPATH" "$PLUGINPATH"
 mkdir -p "$TMPPATH"
 
 cd "$TMPPATH" || exit 1
 
-# download and extract plugin
-echo "Downloading EmilPanelPro ($PYTHON)..."
-if command -v dpkg >/dev/null 2>&1; then
-    URL="$PLUGIN_URL/EmilPanelPro.tar.gz"
+echo "Downloading plugin for $OSTYPE..."
+echo "URL: $PLUGIN_URL/emilpanel.tar.gz"
+wget "$PLUGIN_URL/emilpanel.tar.gz" -O emilpanel.tar.gz >/dev/null 2>&1
+
+if [ -f emilpanel.tar.gz ]; then
+    echo "Extracting plugin..."
+    tar -xzf emilpanel.tar.gz -C / >/dev/null 2>&1
+    sync
 else
-    URL="https://github.com/emilnabil/download-plugins/raw/refs/heads/main/EmilPanelPro/${PYTHON}/${PLUGIN_ARCHIVE}"
+    echo "#########################################################"
+    echo "#   ERROR: Failed to download emilpanel.tar.gz         #"
+    echo "#   System: $OSTYPE                                    #"
+    echo "#   URL: $PLUGIN_URL/emilpanel.tar.gz                  #"
+    echo "#########################################################"
+    exit 1
 fi
 
-wget -q "$URL" -O "$TMPPATH/$PLUGIN_ARCHIVE"
-tar -xzf "$TMPPATH/$PLUGIN_ARCHIVE" -C /
-
-# finalize
-sync
 echo "#########################################################"
-echo "#  ✔ EmilPanelPro INSTALLED SUCCESSFULLY               #"
-echo "#         Uploaded by Emil Nabil                       #"
+echo "#        Emil Panel INSTALLED SUCCESSFULLY             #"
+echo "#                System: $OSTYPE                        #"
 echo "#########################################################"
 
-# cleanup
+echo "Cleaning up..."
 rm -rf "$TMPPATH"
 sync
 
+sleep 3
 exit 0
-
-
-
 
