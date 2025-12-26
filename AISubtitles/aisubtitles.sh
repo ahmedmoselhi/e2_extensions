@@ -30,6 +30,7 @@ if [ -d $plugin_path ]; then
 echo "> removing package old version please wait..."
 sleep 3 
 rm -rf $plugin_path > /dev/null 2>&1
+rm -rf /etc/enigma2/aisubtitles > /dev/null 2>&1
 
 if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
