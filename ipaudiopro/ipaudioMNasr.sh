@@ -1,73 +1,70 @@
 #!/bin/bash
-# IPAudio Auto-Update Installer
-# Upload this to GitHub and provide the raw URL
-# wget -q --no-check-certificate https://raw.githubusercontent.com/popking159/ipaudio/main/installer-ipaudio.sh -O - | bash
 
-# Color codes
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Version info (update these for each release)
+# IPAudio Installer - Clean upgrade path
 version="8.11"
-description="Multi-category playlists, new skins, audio/video delay control"
-ipk_url="https://github.com/popking159/ipaudio/releases/download/IPAudio/enigma2-plugin-extensions-ipaudio_${version}_all.ipk"
+ipkurl="https://github.com/popking159/ipaudio/releases/download/IPAudio/enigma2-plugin-extensions-ipaudio_${version}_all.ipk"
 
-# Display banner
-echo -e "${GREEN}======================================${NC}"
-echo -e "${GREEN}   IPAudio Installer v${version}${NC}"
-echo -e "${GREEN}======================================${NC}"
 echo ""
+echo "IPAudio Installer v$version"
+echo "============================"
 
-# Check if running as root
-if [ "$EUID" -ne 0 ]; then 
-    echo -e "${RED}Error: Please run as root${NC}"
+# Check root
+if [ "$EUID" -ne 0 ]; then
+    echo "Error: Please run as root!"
     exit 1
 fi
 
-# Create temp directory
-TMP_DIR="/tmp/ipaudio_install"
-mkdir -p "$TMP_DIR"
-cd "$TMP_DIR"
-
-echo -e "${YELLOW}Downloading IPAudio v${version}...${NC}"
-wget -q --show-progress "$ipk_url" -O ipaudio.ipk
-
-if [ $? -ne 0 ]; then
-    echo -e "${RED}Error: Download failed!${NC}"
-    echo -e "${RED}Please check your internet connection.${NC}"
-    rm -rf "$TMP_DIR"
+# Test URL
+echo "=== Testing download ==="
+if ! wget --spider "$ipkurl" 2>/dev/null; then
+    echo "ERROR: IPK not found! Check GitHub releases"
     exit 1
 fi
 
-echo -e "${GREEN}Download complete!${NC}"
-echo ""
-
-# Check if plugin is already installed
+# CHECK & REMOVE PREVIOUS IPAudio ONLY
+echo "=== Checking for previous IPAudio ==="
 if opkg list-installed | grep -q "enigma2-plugin-extensions-ipaudio"; then
-    echo -e "${YELLOW}IPAudio is already installed. Upgrading...${NC}"
+    echo "Previous IPAudio found - removing..."
     opkg remove enigma2-plugin-extensions-ipaudio --force-depends
+    rm -rf /usr/lib/enigma2/python/Plugins/Extensions/IPAudio
+    echo "✓ IPAudio removed"
+else
+    echo "No previous IPAudio - fresh install"
 fi
 
-echo -e "${YELLOW}Installing IPAudio v${version}...${NC}"
-opkg install ipaudio.ipk
+# Backup playlists ONLY if exist
+echo "=== Backing up playlists ==="
+if [ -d "/etc/enigma2/ipaudio" ] && [ "$(ls -A /etc/enigma2/ipaudio/*.json 2>/dev/null | wc -l)" -gt 0 ]; then
+    backup_dir="/tmp/ipaudiobackup-$(date +%Y%m%d-%H%M%S)"
+    cp -r /etc/enigma2/ipaudio "$backup_dir/"
+    echo "✓ Playlists backed up: $backup_dir"
+fi
+
+# Download & Install
+tmp_dir="/tmp/ipaudio-install"
+mkdir -p "$tmp_dir"
+cd "$tmp_dir" || exit 1
+
+echo "=== Downloading v$version ==="
+wget -q --show-progress "$ipkurl" -O ipaudio.ipk || { echo "Download failed!"; rm -rf "$tmp_dir"; exit 1; }
+
+echo "=== Installing ==="
+opkg install ./ipaudio.ipk
 
 if [ $? -eq 0 ]; then
     echo ""
-    echo -e "${GREEN}======================================${NC}"
-    echo -e "${GREEN}   Installation Successful!${NC}"
-    echo -e "${GREEN}======================================${NC}"
-    echo -e "${GREEN}IPAudio v${version} installed${NC}"
-    echo -e "${GREEN}Changes: ${description}${NC}"
+    echo "🎉 IPAudio v$version INSTALLED SUCCESSFULLY!"
+    echo "====================================="
+    echo "- Plugin: /usr/lib/enigma2/python/Plugins/Extensions/IPAudio/"
+    echo "- Playlists: /etc/enigma2/ipaudio/"
     echo ""
-    echo -e "${YELLOW}Please restart Enigma2 to use the plugin${NC}"
+    echo "🔄  PLEASE RESTARTING ENIGMA2 ..."
+    sleep 3
 else
-    echo -e "${RED}Installation failed!${NC}"
-    rm -rf "$TMP_DIR"
+    echo "❌ Installation FAILED!"
+    rm -rf "$tmp_dir"
     exit 1
 fi
 
-# Cleanup
-rm -rf "$TMP_DIR"
+rm -rf "$tmp_dir"
 exit 0
