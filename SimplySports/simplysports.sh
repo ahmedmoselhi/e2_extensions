@@ -2,7 +2,7 @@
 
 # Configuration
 #########################################
-plugin="simplysports"
+plugin="SimplySports"
 git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/SimplySports/"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/SimplySports"
@@ -77,3 +77,4 @@ rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev
 print_message "> Uploaded By Haitham "
 }
 cleanup
+    
