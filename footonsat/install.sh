@@ -4,9 +4,11 @@
 VERSION=6.5
 PLUGIN_PATH="/usr/lib/enigma2/python/Plugins/Extensions/FootOnSat"
 DB_FILE="$PLUGIN_PATH/db/footonsat.db"
+TERMINATED_FILE="$PLUGIN_PATH/db/terminated_matches.json"
 ASSETS_PATH="$PLUGIN_PATH/assets"
 IGNORE_PATH="$PLUGIN_PATH/ignore"
 TMP_DB="/tmp/footonsat.db"
+TMP_TERMINATED="/tmp/terminated_matches.json"
 TMP_ASSETS="/tmp/assets"
 
 E2Settings='/etc/enigma2/settings'
@@ -78,6 +80,11 @@ if [ -d $PLUGIN_PATH ]; then
 		echo "Backup old db..."
 		cp -a "$DB_FILE" "$TMP_DB" >/dev/null 2>&1
 	fi
+	if [ -f "$TERMINATED_FILE" ]; then
+		echo ""
+		echo "Backup old terminated_matches.json ..."
+		cp -a "$TERMINATED_FILE" "$TMP_TERMINATED" >/dev/null 2>&1
+	fi
 	echo ""
 #	echo "Backup current style ..."
 #	mkdir -p "$TMP_ASSETS/compet" >/dev/null 2>&1
@@ -104,6 +111,12 @@ if python --version 2>&1 | grep -q '^Python 3\.'; then
    THREADING='python3-threading'
    PLI='python3-pillow'
    REQUESTES='python3-requests'
+   JSON='python3-json'
+   UJSON='python3-ujson'
+   IO='python3-io'
+   EMAIL='python3-email'
+   DATETIME='python3-datetime'
+   CURL='curl'
 else
    echo "You have Python2 image"
    PYTHON='PY2'
@@ -114,6 +127,16 @@ else
    THREADING='python-threading'
    PLI='python-imaging'
    REQUESTES='python-requests'
+   JSON='python-json'
+   UJSON='python-ujson'
+   IO='python-io'
+   EMAIL='python-email'
+   DATETIME='python-datetime'
+   CURL='curl'
+fi
+
+if grep -q "$CURL" "$STATUS"; then
+    curl='Installed'
 fi
 
 if grep -q "$SQLITE3" "$STATUS"; then
@@ -122,10 +145,6 @@ fi
 
 if grep -q "$PYSIX" "$STATUS"; then
     six='Installed'
-fi
-
-if grep -q 'alsa-utils-aplay' "$STATUS"; then
-    aplay='Installed'
 fi
 
 if grep -q "$SOUP4" "$STATUS"; then
@@ -148,8 +167,50 @@ if grep -q "$REQUESTES" "$STATUS"; then
     requestes='Installed'
 fi
 
+if grep -q "$JSON" "$STATUS"; then
+    json='Installed'
+fi
+
+if grep -q "$UJSON" "$STATUS"; then
+    ujson='Installed'
+fi
+
+if grep -q "$IO" "$STATUS"; then
+    io='Installed'
+fi
+
+if grep -q "$EMAIL" "$STATUS"; then
+    email='Installed'
+fi
+
+if grep -q "$DATETIME" "$STATUS"; then
+    datetime='Installed'
+fi
+
+if [ "$OS" = "Opensource" ] || [ "$DEVICE" = "arm64" ]; then
+	if grep -q 'alsa-utils-aplay' "$STATUS"; then
+		aplay='Installed'
+	fi
+else
+	aplay='Installed'
+fi
+
+if grep -q 'ffmpeg' "$STATUS"; then
+    ffmpeg='Installed'
+fi
+
+if grep -q 'enigma2-plugin-systemplugins-serviceapp' "$STATUS"; then
+    serviceapp='Installed'
+fi
+
+if grep -q 'exteplayer3' "$STATUS"; then
+    exteplayer3='Installed'
+fi
+
 if [ "$sqlite" = "Installed" -a "$six" = "Installed" -a "$aplay" = "Installed" -a "$beautifulsoup4" = "Installed" -a \
-      "$difflib" = "Installed" -a "$threading" = "Installed" -a "$pil" = "Installed" -a "$requestes" = "Installed" ]; then
+      "$difflib" = "Installed" -a "$threading" = "Installed" -a "$pil" = "Installed" -a "$requestes" = "Installed" -a \
+      "$json" = "Installed" -a "$ujson" = "Installed" -a "$io" = "Installed" -a "$datetime" = "Installed" -a \
+      "$email" = "Installed" -a "$ffmpeg" = "Installed" -a "$curl" = "Installed" ]; then
      echo ""
 else
 
@@ -161,12 +222,12 @@ else
         echo "========================================================================"
         opkg update
         echo "========================================================================"
-        echo " Downloading alsa-utils-aplay ......"
+        echo " Downloading packages depend ......"
         opkg install ffmpeg
         opkg install alsa-utils-aplay
         echo "========================================================================"
         echo "========================================================================"
-        echo " Downloading $SQLITE3 , $PYSIX , $SOUP4 , $DIFFLIB , $THREADING , $PLI , $REQUESTES  ......"
+        opkg install $CURL
         opkg install $SQLITE3
         opkg install $PYSIX
         opkg install $SOUP4
@@ -174,6 +235,11 @@ else
         opkg install $THREADING
         opkg install $PLI
         opkg install $REQUESTES
+        opkg install $JSON
+        opkg install $UJSON
+        opkg install $IO
+        opkg install $EMAIL
+        opkg install $DATETIME
         echo "========================================================================"
     else
         echo "=========================================================================="
@@ -183,12 +249,12 @@ else
         echo "========================================================================"
         apt-get update
         echo "========================================================================"
-        echo " Downloading alsa-utils-aplay ......"
+        echo " Downloading packages depend ......"
         apt-get install ffmpeg -y
-        apt-get install alsa-utils-aplay -y
+        #apt-get install alsa-utils-aplay -y
         echo "========================================================================"
         echo "========================================================================"
-        echo " Downloading $SQLITE3 , $PYSIX , $SOUP4 , $DIFFLIB , $THREADING , $PLI , $REQUESTES ......"
+        apt-get install $CURL -y
         apt-get install $SQLITE3 -y
         apt-get install $PYSIX -y
         apt-get install $SOUP4 -y
@@ -196,12 +262,28 @@ else
         apt-get install $THREADING -y
         apt-get install $PLI -y
         apt-get install $REQUESTES -y
+        apt-get install $JSON -y
+        apt-get install $UJSON -y
+        apt-get install $IO -y
+        apt-get install $EMAIL -y
+        apt-get install $DATETIME -y
         echo "========================================================================"
     fi
 fi
 
+if [ "$OS" != "DreamOS" ]; then
+	if [ "$serviceapp" = "Installed" -a "$exteplayer3" = "Installed" ]; then
+		echo ""
+	else
+		echo " Downloading serviceapp + exteplayer3 ......"
+		opkg update
+		opkg install enigma2-plugin-systemplugins-serviceapp
+		opkg install exteplayer3
+	fi
+fi
+
 if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
-	if [ "$DEVICE" = "arm64" ]; then
+	if [ "$OS" = "DreamOS" ] && [ "$DEVICE" = "arm64" ]; then
 		cd /tmp
 		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/arm64/alsa-utils-aplay.deb"
 		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/arm64/alsa-utils-amixer.deb"
@@ -212,73 +294,52 @@ if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
 	fi
 fi
 
-if ! grep -q 'ffmpeg' "$STATUS" || ! grep -q 'alsa-utils-aplay' "$STATUS"; then
-    echo "#########################################################"
-    echo "#   ffmpeg and/or alsa-utils-aplay Not found in feed    #"
-    echo "#  Notification sound will not work without alsa aplay  #"
-    echo "#########################################################"
+if [ "$OS" = "DreamOS" ] && ! grep -q "$UJSON" "$STATUS"; then
+	cd /tmp
+	if [ "$DEVICE" = "arm" ]; then
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/python/python-ujson_1.35-r0.0_armhf.deb"
+	elif [ "$DEVICE" = "mips" ]; then
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/python/python-ujson_1.35-r0.0_mipsel.deb"
+	elif [ "$DEVICE" = "arm64" ]; then
+		wget -q "https://raw.githubusercontent.com/fairbird/FootOnsat/main/Download/Pacakges/python/python-ujson_1.35-r0.0_arrch664.deb"
+	fi
+	dpkg -i --force-overwrite *.deb
+	apt-get install -f -y
+	cd ..
 fi
 
-if grep -q "$SQLITE3" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $SQLITE3 Not found in feed                      #"
-	echo "#########################################################"
-	exit 1
+MISSING_PKGS=""
+check_pkg() {
+	if ! grep -q "$1" "$STATUS"; then
+		echo "####################################################"
+		echo "#       $1 Not found in feed       #"
+		echo "####################################################"
+
+		if [ "$1" != "$UJSON" ]; then
+			MISSING_PKGS="true"
+		fi
+	fi
+}
+check_pkg "$CURL"
+check_pkg "$SQLITE3"
+check_pkg "$PYSIX"
+check_pkg "$SOUP4"
+check_pkg "$DIFFLIB"
+check_pkg "$THREADING"
+check_pkg "$PLI"
+check_pkg "$REQUESTES"
+check_pkg "$JSON"
+check_pkg "$UJSON"
+check_pkg "$IO"
+check_pkg "$EMAIL"
+check_pkg "$DATETIME"
+
+if [ "$OS" != "DreamOS" ]; then
+	check_pkg "enigma2-plugin-systemplugins-serviceapp"
+	check_pkg "exteplayer3"
 fi
 
-if grep -q "$PYSIX" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $PYSIX Not found in feed                        #"
-	echo "#########################################################"
-	exit 1
-fi
-
-if grep -q "$SOUP4" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $SOUP4 Not found in feed                        #"
-	echo "#########################################################"
-	exit 1
-fi
-
-if grep -q "$DIFFLIB" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $DIFFLIB Not found in feed                      #"
-	echo "#########################################################"
-	exit 1
-fi
-
-if grep -q "$THREADING" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $THREADING Not found in feed                    #"
-	echo "#########################################################"
-	exit 1
-fi
-
-if grep -q "$PLI" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $PLI Not found in feed                          #"
-	echo "#########################################################"
-	exit 1
-fi
-
-if grep -q "$REQUESTES" "$STATUS"; then
-	: # Null command (do nothing, but satisfy the shell syntax)
-else
-	echo "#########################################################"
-	echo "#       $REQUESTES Not found in feed                    #"
-	echo "#########################################################"
+if [ "$MISSING_PKGS" = "true" ]; then
 	exit 1
 fi
 
@@ -288,8 +349,9 @@ cd /tmp
 set -e
 rm -rf *main* >/dev/null 2>&1
 rm -rf *FootOnsat* >/dev/null 2>&1
-wget -q "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz"
-if [ -f "/tmp/main.tar.gz" ]; then
+wget -q -c "--no-check-certificate" "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz" -O main.tar.gz
+if [ -s "main.tar.gz" ] && tar -ztf main.tar.gz >/dev/null 2>&1; then
+	echo "Archive verified successfully"
 	echo "remove old version"
 	echo ""
 	rm -rf $PLUGIN_PATH >/dev/null 2>&1
@@ -297,12 +359,29 @@ if [ -f "/tmp/main.tar.gz" ]; then
 	echo ""
 	tar -xzf main.tar.gz
 	cp -r FootOnsat-main/usr / >/dev/null 2>&1
+else
+	echo "Download failed or corrupted, trying with curl..."
+	curl -Lk "https://github.com/fairbird/FootOnsat/archive/refs/heads/main.tar.gz" -o main.tar.gz
+	if [ -s "main.tar.gz" ] && tar -ztf main.tar.gz >/dev/null 2>&1; then
+		echo "Archive verified successfully via curl"
+		rm -rf $PLUGIN_PATH >/dev/null 2>&1
+		tar -xzf main.tar.gz
+		cp -r FootOnsat-main/usr / >/dev/null 2>&1
+	else
+		echo "Critical Error: Archive is still corrupted after retry"
+		exit 1
+	fi
 fi
 if [ -d $PLUGIN_PATH ]; then
 	if [ -f "$TMP_DB" ]; then
 		echo ""
 		echo "Restore old db ..."
 		cp -a "$TMP_DB" "$DB_FILE" >/dev/null 2>&1
+	fi
+	if [ -f "$TMP_TERMINATED" ]; then
+		echo ""
+		echo "Restore old terminated_matches.json ..."
+		cp -a "$TMP_TERMINATED" "$TERMINATED_FILE" >/dev/null 2>&1
 	fi
 	echo ""
 	echo "Restore current style is: $CURRENT_VALUE"
@@ -336,7 +415,8 @@ rm -rf *footonsat* >/dev/null 2>&1
 rm -rf *main* >/dev/null 2>&1
 #rm -rf *assets* >/dev/null 2>&1
 #rm -rf *ui* >/dev/null 2>&1
-rm -rf *TMP_DB* >/dev/null 2>&1
+rm -rf "$TMP_DB" >/dev/null 2>&1
+rm -rf "$TMP_TERMINATED" >/dev/null 2>&1
 cd ..
 echo
 echo
