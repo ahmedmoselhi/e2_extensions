@@ -3,7 +3,7 @@
 # Configuration
 #########################################
 plugin="oaweather"
-git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/oaweather/"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/OAWeather/"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
 plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/oaweather"
 package="enigma2-plugin-extensions-$plugin"
