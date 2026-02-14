@@ -33,6 +33,7 @@ rm -rf $plugin_path > /dev/null 2>&1
 rm -rf /usr/lib/enigma2/python/Components/Converter/OAW* > /dev/null 2>&1
 rm -rf /usr/lib/enigma2/python/Components/Renderer/OAW* > /dev/null 2>&1
 rm -rf /usr/lib/enigma2/python/Components/Sources/OAW* > /dev/null 2>&1
+opkg remove enigma2-plugin-extensions-oaweather >/dev/null 2>&1
 
 if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
