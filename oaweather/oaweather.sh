@@ -3,9 +3,9 @@
 # Configuration
 #########################################
 plugin="oaweather"
-git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/oaweather"
+git_url="https://gitlab.com/hmeng80/extensions/-/raw/main/oaweather/"
 version=$(wget $git_url/version -qO- | awk 'NR==1')
-plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/OAWeather"
+plugin_path="/usr/lib/enigma2/python/Plugins/Extensions/oaweather"
 package="enigma2-plugin-extensions-$plugin"
 targz_file="$plugin.tar.gz"
 url="$git_url/$targz_file"
@@ -30,6 +30,9 @@ if [ -d $plugin_path ]; then
 echo "> removing package old version please wait..."
 sleep 3 
 rm -rf $plugin_path > /dev/null 2>&1
+rm -rf /usr/lib/enigma2/python/Components/Converter/OAW* > /dev/null 2>&1
+rm -rf /usr/lib/enigma2/python/Components/Renderer/OAW* > /dev/null 2>&1
+rm -rf /usr/lib/enigma2/python/Components/Sources/OAW* > /dev/null 2>&1
 
 if grep -q "$package" "$status_file"; then
 echo "> Removing existing $package package, please wait..."
@@ -58,12 +61,9 @@ fi
 #check python version
 python=$(python -c"from sys import version_info; print(version_info[0])")
 sleep 1;
-case $python in 
-2)
-$install_command python-requests > /dev/null 2>&1
-;;
+case $python in
 3)
-$install_command python3-requests > /dev/null 2>&1
+$install_command python3-pillow python3-requests> /dev/null 2>&1
 ;;
 *)
 echo "> your image python version: $python is not supported"
@@ -105,4 +105,3 @@ rm -rf /control /postinst /preinst /prerm /postrm /tmp/*.ipk /tmp/*.tar.gz >/dev
 print_message "> Uploaded By Haitham "
 }
 cleanup
-    
