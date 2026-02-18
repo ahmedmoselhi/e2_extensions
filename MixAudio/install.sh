@@ -15,6 +15,7 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # CHECK & REMOVE PREVIOUS MixAudio ONLY
+# (We explicitly DO NOT touch the original IPAudio)
 echo "=== Checking for previous MixAudio ==="
 if opkg list-installed | grep -q "enigma2-plugin-extensions-mixaudio"; then
     echo "Previous MixAudio found - removing..."
@@ -25,11 +26,12 @@ else
     echo "No previous MixAudio - fresh install"
 fi
 
-# Backup playlists ONLY if exist
+# Backup playlists ONLY if exist (Specified for MixAudio paths)
 echo "=== Backing up MixAudio playlists ==="
 if [ -d "/etc/enigma2/mixaudio" ]; then
     backup_dir="/tmp/mixaudiobackup-$(date +%Y%m%d-%H%M%S)"
     cp -r /etc/enigma2/mixaudio "$backup_dir/" 2>/dev/null
+    # Also backup the json file if it exists in the root of etc/enigma2
     if [ -f "/etc/enigma2/mixaudio.json" ]; then
         cp /etc/enigma2/mixaudio.json "$backup_dir/"
     fi
@@ -38,9 +40,12 @@ fi
 
 # === CHECK & INSTALL DEPENDENCIES ===
 echo "=== Checking Dependencies ==="
+
+# Update package list
 echo "Updating package list..."
 opkg update > /dev/null 2>&1
 
+# Function to install if missing
 install_if_missing() {
     PKG=$1
     if ! opkg list-installed | grep -q "^$PKG "; then
@@ -49,13 +54,14 @@ install_if_missing() {
         if [ $? -eq 0 ]; then
             echo "    ✓ $PKG installed"
         else
-            echo "    ⚠ Warning: Failed to install $PKG"
+            echo "    ⚠ Warning: Failed to install $PKG (may not be critical)"
         fi
     else
         echo "  ✓ $PKG already installed"
     fi
 }
 
+# Core dependencies (Same as IPAudio)
 install_if_missing "ffmpeg"
 install_if_missing "gstreamer1.0"
 install_if_missing "gstreamer1.0-plugins-base"
@@ -65,6 +71,8 @@ install_if_missing "gstreamer1.0-plugins-ugly"
 install_if_missing "gstreamer1.0-libav"
 install_if_missing "python3-core"
 install_if_missing "python3-twisted"
+
+# Optional but recommended
 install_if_missing "alsa-utils"
 
 echo "✓ Dependencies checked"
@@ -76,10 +84,11 @@ mkdir -p "$tmp_dir"
 cd "$tmp_dir" || exit 1
 
 echo "=== Downloading MixAudio v$version ==="
+# Note: Ensure ipkurl is valid
 wget --no-check-certificate -q --show-progress "$ipkurl" -O MixAudio.ipk
 
 if [ ! -f MixAudio.ipk ] || [ ! -s MixAudio.ipk ]; then
-    echo "❌ Download failed!"; 
+    echo "❌ Download failed! Please check the URL in the script."; 
     rm -rf "$tmp_dir"; 
     exit 1
 fi
@@ -91,17 +100,16 @@ echo "=== Installing ==="
 opkg install --force-overwrite ./MixAudio.ipk
 
 if [ $? -eq 0 ]; then
-    # تعديل بسيط لضمان عدم التعليق عند 98%
-    echo "=== Finalizing installation ==="
+    # Rebuild GStreamer cache
+    echo "=== Rebuilding GStreamer cache ==="
     rm -rf /root/.cache/gstreamer-1.0/ 2>/dev/null
     rm -rf /home/root/.cache/gstreamer-1.0/ 2>/dev/null
-    
-    # تشغيل تحديث الكاش في الخلفية لمنع التوقف البصري
     if command -v gst-inspect-1.0 >/dev/null 2>&1; then
-        gst-inspect-1.0 > /dev/null 2>&1 &
+        gst-inspect-1.0 > /dev/null 2>&1
+        echo "✓ GStreamer cache rebuilt"
     fi
     
-    # Restore Playlist
+    # Restore Playlist if backup existed
     if [ -n "$backup_dir" ]; then
          echo "=== Restoring Configuration ==="
          cp -r "$backup_dir"/* /etc/enigma2/mixaudio/ 2>/dev/null
@@ -117,10 +125,12 @@ if [ $? -eq 0 ]; then
     echo "- Plugin: /usr/lib/enigma2/python/Plugins/Extensions/MixAudio/"
     echo "- Config: /etc/enigma2/mixaudio.json"
     echo ""
-    echo "✓ Installation finished. Please restart Enigma2 manually."
- 
+    echo "🔄 RESTARTING ENIGMA2 in 3s..."
+    sleep 3
+
 else
     echo "❌ Installation FAILED!"
+    echo "Check /var/log/opkg.log for details"
     rm -rf "$tmp_dir"
     exit 1
 fi
